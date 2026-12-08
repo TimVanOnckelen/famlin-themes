@@ -4,7 +4,7 @@ Thanks for adding to the Famlin theme catalog. Read [Creating themes](https://fa
 
 ## Setup
 
-You need Node 20 or newer (see `.nvmrc`) and a checkout of the [Famlin](https://github.com/TimVanOnckelen/famlin) repository, because the tools reuse Famlin's own CSS generator and list of built-in theme ids.
+You need Node 20 or newer (see `.nvmrc`) and a checkout of the [Famlin](https://github.com/TimVanOnckelen/famlin) repository, because the tools reuse Famlin's own CSS generator and list of built-in theme ids. Note: `social`, `classic95`, `glass` and `glossy07` are the official themes that used to be built into Famlin; they now live in this catalog (MIT, like everything here), so only `famlin` is a reserved built-in id.
 
 ```bash
 git clone https://github.com/TimVanOnckelen/famlin.git
@@ -29,7 +29,7 @@ Each theme is one folder, `themes/<id>/`, and nothing else is allowed in it:
 ```text
 themes/sunset/
   theme.json                    the package: id, style, colours, shape, elevation, type, fonts
-  meta.json                     version, name, description, tags
+  meta.json                     version, name, description, author, tags
   screenshots/                  1 to 3 files, required
     feed.png
   fonts/                        optional
@@ -38,7 +38,7 @@ themes/sunset/
 ```
 
 - `theme.json` is strictly validated: unknown keys are errors. The `id` must equal the folder name. `hasDark` is **derived** from whether `theme.json` has a `dark` block; never write it anywhere.
-- `meta.json` has exactly `version` (semver `x.y.z`), `name` and `description` (objects keyed by language code, `en` required, at most 40 and 200 characters) and `tags` (from `modern`, `retro`, `dark`, `colourful`, `minimal`), plus an optional `screenshots` list (see [Screenshots](#screenshots)). The catalog's `style` and digests also come from the build, not from you.
+- `meta.json` has exactly `version` (semver `x.y.z`), `name` and `description` (objects keyed by language code, `en` required, at most 40 and 200 characters), `author` (required: `{ "name": "...", "github": "login" }`; `name` is 1 to 60 characters of plain text without control characters or `<` `>`, `github` is optional and is a GitHub login such as `octocat`, not a URL; use your own name or handle) and `tags` (from `modern`, `retro`, `dark`, `colourful`, `minimal`), plus an optional `screenshots` list (see [Screenshots](#screenshots)). The catalog's `style` and digests also come from the build, not from you.
 - Every file in `fonts/` must be declared in `theme.json`, and every declared font needs its `<Name>.license.txt` (not empty) next to it. Font file names must be unique across all themes (compared case-insensitively). Symlinks are not allowed anywhere under `themes/`.
 
 ## Screenshots
@@ -92,11 +92,11 @@ If you change a theme's `theme.json`, anything in its `fonts/` or anything in it
 
 These are the rules CI enforces:
 
-- [ ] `id` matches `^[a-z][a-z0-9-]{1,30}$`, equals the folder name, is not a built-in id (`famlin`, `social`, `classic95`, `glass`, `glossy07`) and is not used by another theme here
+- [ ] `id` matches `^[a-z][a-z0-9-]{1,30}$`, equals the folder name, is not a built-in id (`famlin`) and is not used by another theme here
 - [ ] `style` is one of `flat`, `social`, `bevel`, `glass`, `glossy`
 - [ ] `theme.json` has only known keys; colours are `#rrggbb` or `rgb()`/`rgba()` (with `primary`, `bg`, the three text colours and `glassFrom`/`glassTo` opaque hex); shadows and font stacks use only the allowed characters; the file is at most 64 KB
 - [ ] Contrast passes WCAG AA (4.5:1) for light and, if present, dark
-- [ ] `meta.json` has `version`, `en` name and description, and valid `tags`; no `hasDark`
+- [ ] `meta.json` has `version`, `en` name and description, an `author` (`name`, optional `github` login) and valid `tags`; no `hasDark`
 - [ ] `screenshots/` has 1 to 3 PNG/WebP files (`<name>.png|webp`, at most 500 KB, 600-2400 x 400-2400 px); if `meta.json` lists `screenshots`, it lists every file with `en` alt text
 - [ ] Fonts (if any) are `.woff2`, at most 512 KB each and at most 4, declared in `theme.json`, with an allowed licence (`OFL-1.1`, `Apache-2.0`, `MIT`, `CC0-1.0`) and a non-empty `<Name>.license.txt`
 - [ ] If an existing theme's `theme.json`, fonts or screenshots changed, `version` is raised

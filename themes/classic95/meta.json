@@ -1,0 +1,26 @@
+{
+  "version": "1.0.0",
+  "name": {
+    "en": "Classic 95",
+    "nl": "Classic 95",
+    "zh": "Classic 95",
+    "pt-PT": "Classic 95",
+    "fr": "Classic 95",
+    "es": "Classic 95"
+  },
+  "description": {
+    "en": "A retro desktop look: grey bevelled panels, square corners, navy accents.",
+    "nl": "Een retro bureaubladlook: grijze afgeschuinde panelen, vierkante hoeken, marineblauwe accenten.",
+    "zh": "复古桌面外观：灰色斜面面板、方正的边角、海军蓝点缀。",
+    "pt-PT": "Um visual retro de ambiente de trabalho: painéis cinzentos com relevo, cantos quadrados, detalhes em azul-marinho.",
+    "fr": "Un style de bureau rétro : panneaux gris biseautés, coins carrés, accents bleu marine.",
+    "es": "Un aspecto retro de escritorio: paneles grises biselados, esquinas cuadradas, acentos azul marino."
+  },
+  "author": {
+    "name": "Famlin",
+    "github": "TimVanOnckelen"
+  },
+  "tags": [
+    "retro"
+  ]
+}

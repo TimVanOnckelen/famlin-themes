@@ -37,9 +37,15 @@ Full instructions: [Themes in the admin configuration](https://famlin.app/docs/a
 
 Every theme ships 1 to 3 screenshots of the real Famlin web app (`themes/<id>/screenshots/`); admins see them when browsing the catalog in Famlin.
 
-| Theme | Style | Dark appearance | Description |
-| --- | --- | --- | --- |
-| [Sunset](themes/sunset) | flat | no | Warm evening colours: soft orange accents on a creamy background. |
+The first four are the **official themes that used to be built into Famlin** (`social`, `classic95`, `glass`, `glossy07`). They now live here, are installed like any other catalog theme and are MIT licensed like the rest of the repository.
+
+| Theme | Style | Dark appearance | Author | Description |
+| --- | --- | --- | --- | --- |
+| [Social](themes/social) | social | no | [Famlin](https://github.com/TimVanOnckelen) | A familiar social-network look: cool grey background, crisp white cards, square corners. |
+| [Classic 95](themes/classic95) | bevel | no | [Famlin](https://github.com/TimVanOnckelen) | A retro desktop look: grey bevelled panels, square corners, navy accents. |
+| [Glass](themes/glass) | glass | yes | [Famlin](https://github.com/TimVanOnckelen) | Frosted translucent panels over a soft gradient, with a dark variant. |
+| [Glossy '07](themes/glossy07) | glossy | no | [Famlin](https://github.com/TimVanOnckelen) | Shiny buttons, pinstripes and a black tab bar from the first smartphones. |
+| [Sunset](themes/sunset) | flat | no | [Famlin](https://github.com/TimVanOnckelen) | Warm evening colours: soft orange accents on a creamy background. |
 
 ## Make a theme
 

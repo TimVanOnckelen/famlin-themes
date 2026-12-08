@@ -20,6 +20,7 @@ export function buildRelease(validatedThemes) {
       version: t.meta.version,
       name: t.meta.name,
       description: t.meta.description,
+      author: t.meta.author,
       tags: t.meta.tags,
       style: t.theme.style,
       hasDark: Boolean(t.theme.dark),

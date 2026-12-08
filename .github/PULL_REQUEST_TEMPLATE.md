@@ -11,7 +11,7 @@
 - [ ] `themes/<id>/` contains only `theme.json`, `meta.json`, `screenshots/` and optionally `fonts/`; `id` matches `^[a-z][a-z0-9-]{1,30}$`, equals the folder name, is not a built-in id and is unique here
 - [ ] `style` is one of `flat`, `social`, `bevel`, `glass`, `glossy`
 - [ ] `theme.json` passes the strict schema (known keys only, allowed colour formats, opaque `primary`/`bg`/text colours) and contrast passes WCAG AA (4.5:1) for light and dark
-- [ ] `meta.json` has `version`, `en` name and description and valid `tags`, and no `hasDark`
+- [ ] `meta.json` has `version`, `en` name and description, an `author` (`name`, optional `github` login: use your own) and valid `tags`, and no `hasDark`
 - [ ] `screenshots/` has 1 to 3 PNG/WebP files (at most 500 KB, 600-2400 x 400-2400 px) made with real Famlin (`npm run screenshot -- <id>`), with fictional content only: no real people, faces, addresses or brands
 - [ ] Fonts (if any) are `.woff2`, at most 512 KB each, at most 4, declared in `theme.json`, with an allowed licence and a non-empty `<Name>.license.txt`
 - [ ] If I changed an existing theme's `theme.json`, fonts or screenshots, I raised `version` in `meta.json`

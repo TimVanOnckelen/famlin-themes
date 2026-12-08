@@ -1,0 +1,26 @@
+{
+  "version": "1.0.0",
+  "name": {
+    "en": "Glass",
+    "nl": "Glas",
+    "zh": "玻璃",
+    "pt-PT": "Vidro",
+    "fr": "Verre",
+    "es": "Cristal"
+  },
+  "description": {
+    "en": "Frosted translucent panels over a soft gradient, with a dark variant.",
+    "nl": "Matte, doorschijnende panelen op een zachte kleurverloop, met een donkere variant.",
+    "zh": "柔和渐变背景上的磨砂半透明面板，并提供深色版本。",
+    "pt-PT": "Painéis translúcidos foscos sobre um gradiente suave, com uma variante escura.",
+    "fr": "Des panneaux translucides givrés sur un dégradé doux, avec une variante sombre.",
+    "es": "Paneles translúcidos esmerilados sobre un degradado suave, con una variante oscura."
+  },
+  "author": {
+    "name": "Famlin",
+    "github": "TimVanOnckelen"
+  },
+  "tags": [
+    "modern"
+  ]
+}
