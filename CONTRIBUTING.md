@@ -28,7 +28,7 @@ Each theme is one folder, `themes/<id>/`, and nothing else is allowed in it:
 
 ```text
 themes/sunset/
-  theme.json                    the package: id, style, colours, shape, elevation, type, fonts
+  theme.json                    the package: id, style, colours, shape, elevation, type, fonts, layout
   meta.json                     version, name, description, author, tags
   screenshots/                  1 to 3 files, required
     feed.png
@@ -40,6 +40,28 @@ themes/sunset/
 - `theme.json` is strictly validated: unknown keys are errors. The `id` must equal the folder name. `hasDark` is **derived** from whether `theme.json` has a `dark` block; never write it anywhere.
 - `meta.json` has exactly `version` (semver `x.y.z`), `name` and `description` (objects keyed by language code, `en` required, at most 40 and 200 characters), `author` (required: `{ "name": "...", "github": "login" }`; `name` is 1 to 60 characters of plain text without control characters or `<` `>`, `github` is optional and is a GitHub login such as `octocat`, not a URL; use your own name or handle) and `tags` (from `modern`, `retro`, `dark`, `colourful`, `minimal`), plus an optional `screenshots` list (see [Screenshots](#screenshots)). The catalog's `style` and digests also come from the build, not from you.
 - Every file in `fonts/` must be declared in `theme.json`, and every declared font needs its `<Name>.license.txt` (not empty) next to it. Font file names must be unique across all themes (compared case-insensitively). Symlinks are not allowed anywhere under `themes/`.
+
+### Menu layout
+
+Where the menus sit comes from the `style` by default (`social` puts a top bar on the web and the tab row at the top of the app, `glass` a floating tab bar in the app, the others a left sidebar and a bottom tab bar). A theme can change that with an optional `layout` block in `theme.json`; every key is optional and what you leave out keeps the style's default:
+
+```json
+"layout": {
+  "webNav": "topbar",
+  "mobileTabBar": "floating",
+  "webShortcutsColumn": false,
+  "webComposerCard": true
+}
+```
+
+| Key | Values | What it does |
+| --- | --- | --- |
+| `webNav` | `sidebar`, `topbar` | Web: a left sidebar or a top bar (narrow screens: tabs at the top) |
+| `mobileTabBar` | `bottom`, `top`, `floating` | App: the tab bar at the bottom (in the style's own look), as a row at the top, or as a floating pill |
+| `webShortcutsColumn` | `true`, `false` | Web feed: a left column of shortcuts on wide screens |
+| `webComposerCard` | `true`, `false` | Web feed: an inline "new post" card above the posts |
+
+Older Famlin versions ignore `layout` and draw the style's default layout. Full details: [Creating themes](https://famlin.app/docs/creating-themes#layout).
 
 ## Screenshots
 
