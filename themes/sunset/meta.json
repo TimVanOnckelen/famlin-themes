@@ -1,0 +1,9 @@
+{
+  "version": "1.0.0",
+  "name": { "en": "Sunset", "nl": "Zonsondergang" },
+  "description": {
+    "en": "Warm evening colours: soft orange accents on a creamy background.",
+    "nl": "Warme avondkleuren: zachte oranje accenten op een romige achtergrond."
+  },
+  "tags": ["modern", "colourful"]
+}

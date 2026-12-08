@@ -1,0 +1,37 @@
+name: Theme request
+description: Suggest a theme you would like to see in the catalog
+labels: ["theme-request"]
+body:
+  - type: textarea
+    id: idea
+    attributes:
+      label: What should the theme look like?
+      description: Describe the mood, colours, corners and shadows. Please do not name companies or products.
+    validations:
+      required: true
+  - type: dropdown
+    id: style
+    attributes:
+      label: Preferred style
+      options:
+        - No preference
+        - flat
+        - social
+        - bevel
+        - glass
+        - glossy
+    validations:
+      required: true
+  - type: checkboxes
+    id: options
+    attributes:
+      label: Options
+      options:
+        - label: It should have a dark appearance too
+        - label: I could make this theme myself with some guidance
+  - type: textarea
+    id: references
+    attributes:
+      label: Inspiration or references
+    validations:
+      required: false

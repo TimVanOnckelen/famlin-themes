@@ -1,0 +1,40 @@
+{
+  "id": "sunset",
+  "style": "flat",
+  "light": {
+    "color": {
+      "primary": "#c2410c",
+      "primaryDark": "#9a3412",
+      "primaryLight": "#ea580c",
+      "primaryTint": "#ffedd5",
+      "primaryBorder": "#fdba74",
+      "bg": "#fff7ed",
+      "loginBgFrom": "#ffedd5",
+      "loginBgTo": "#fde2e4",
+      "surface": "#ffffff",
+      "border": "#f3d9c4",
+      "textMuted": "#7a5a48",
+      "textBody": "#3b2a20",
+      "textTitle": "#2a1b13"
+    }
+  },
+  "shape": {
+    "web": { "sm": 8, "input": 10, "md": 14, "lg": 18 },
+    "mobile": { "s": 6, "sm": 8, "input": 10, "md": 12, "card": 16, "lg": 18, "feedBlock": 16, "xl": 20, "xxl": 22, "xxxl": 24 }
+  },
+  "elevation": {
+    "web": {
+      "card": "0 2px 10px rgba(154, 52, 18, 0.1)",
+      "raised": "0 6px 20px rgba(154, 52, 18, 0.16)"
+    },
+    "mobile": {
+      "card": { "y": 2, "opacity": 0.1, "radius": 10, "elevation": 2 },
+      "cardSubtle": { "y": 1, "opacity": 0.07, "radius": 6, "elevation": 1 },
+      "feature": { "y": 4, "opacity": 0.14, "radius": 14, "elevation": 3 },
+      "section": { "y": 1, "opacity": 0.07, "radius": 6, "elevation": 1 }
+    }
+  },
+  "type": {
+    "web": { "body": "system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" }
+  }
+}

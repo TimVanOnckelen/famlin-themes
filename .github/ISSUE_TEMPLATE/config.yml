@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Famlin questions and self-hosting help
+    url: https://github.com/TimVanOnckelen/famlin/discussions
+    about: Ask questions about running or configuring Famlin
+  - name: How to create a theme
+    url: https://famlin.app/docs/creating-themes
+    about: The theme format, colour tokens and contrast rules

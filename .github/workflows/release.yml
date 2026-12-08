@@ -1,0 +1,85 @@
+name: Release catalog
+
+# Publishes the catalog as a GitHub Release. Famlin servers read the latest
+# release (catalog.json plus the package and font assets).
+# The build job has read-only access; only the release job can write, and it
+# runs no repository code: it just downloads the built artifact.
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'themes/**'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+env:
+  # Pinned Famlin commit providing the CSS generator (packages/design-tokens)
+  # and the built-in theme id registry. Bump deliberately (see CONTRIBUTING,
+  # Maintainers); the commit must contain
+  # packages/design-tokens/scripts/themes.mjs.
+  FAMLIN_REF: ad63e679886718ea14af9e8416cc4df797565cac
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: TimVanOnckelen/famlin
+          ref: ${{ env.FAMLIN_REF }}
+          path: .famlin
+          persist-credentials: false
+          sparse-checkout: |
+            packages/design-tokens
+            backend/src/services/themes.ts
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 20
+          cache: npm
+      - run: npm ci
+      - run: npm test
+      - run: npm run validate
+      - run: npm run build
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: catalog-dist
+          # Release assets are the top-level files of dist/ (not dist/preview/).
+          path: |
+            dist/*
+            !dist/preview
+          if-no-files-found: error
+
+  release:
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: catalog-dist
+          path: dist
+      - name: Create release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          SHA: ${{ github.sha }}
+        run: |
+          tag="catalog-$(date -u +%Y%m%d-%H%M%S)"
+          mapfile -t assets < <(find dist -maxdepth 1 -type f | sort)
+          gh release create "$tag" "${assets[@]}" \
+            --title "Theme catalog $tag" \
+            --notes "Theme catalog built from $SHA." \
+            --target "$SHA" \
+            --latest

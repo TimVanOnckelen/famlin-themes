@@ -1,0 +1,126 @@
+import { existsSync, lstatSync, readdirSync, readFileSync, statSync } from 'node:fs'
+import { join } from 'node:path'
+import { contrastFailures } from './contrast.mjs'
+import { LIMITS, metaSchema, themeSchema } from './schema.mjs'
+
+const fmt = (issues) => issues.map((i) => `${i.path.join('.') || '(root)'}: ${i.message}`)
+
+function readJson(file, errors, label) {
+  if (!existsSync(file)) {
+    errors.push(`${label}: file missing`)
+    return null
+  }
+  try {
+    return JSON.parse(readFileSync(file, 'utf8'))
+  } catch (e) {
+    errors.push(`${label}: invalid JSON (${e.message})`)
+    return null
+  }
+}
+
+// Every entry under themes/ must be a regular file or directory.
+function findSymlinks(dir, rel, errors) {
+  for (const name of readdirSync(dir)) {
+    const full = join(dir, name)
+    if (lstatSync(full).isSymbolicLink()) errors.push(`${rel}/${name}: symlinks are not allowed`)
+    else if (lstatSync(full).isDirectory()) findSymlinks(full, `${rel}/${name}`, errors)
+  }
+}
+
+// Validates one themes/<id>/ directory. Returns { id, theme, meta, fonts, errors }.
+export function validateThemeDir(themesDir, id, { builtins }) {
+  const dir = join(themesDir, id)
+  const errors = []
+  const err = (m) => errors.push(`themes/${id}: ${m}`)
+  const out = { id, dir, theme: null, meta: null, fonts: [], errors }
+
+  const entries = readdirSync(dir)
+  findSymlinks(dir, `themes/${id}`, errors)
+  if (errors.length) return out
+  for (const name of entries) {
+    if (!['theme.json', 'meta.json', 'fonts'].includes(name)) err(`unexpected entry "${name}" (only theme.json, meta.json, fonts/ allowed)`)
+  }
+
+  const themeRaw = readJson(join(dir, 'theme.json'), errors, `themes/${id}/theme.json`)
+  const metaRaw = readJson(join(dir, 'meta.json'), errors, `themes/${id}/meta.json`)
+
+  if (builtins.has(id)) err(`"${id}" is a Famlin built-in theme id`)
+
+  if (themeRaw !== null) {
+    const parsed = themeSchema.safeParse(themeRaw)
+    if (!parsed.success) fmt(parsed.error.issues).forEach((m) => err(`theme.json ${m}`))
+    else {
+      out.theme = themeRaw
+      if (parsed.data.id !== id) err(`theme.json id "${parsed.data.id}" does not match the directory name`)
+      const size = Buffer.byteLength(JSON.stringify(themeRaw, null, 2) + '\n')
+      if (size > LIMITS.package) err(`theme.json is ${size} bytes (max ${LIMITS.package})`)
+      for (const scheme of ['light', 'dark']) {
+        const c = parsed.data[scheme]?.color
+        if (c) contrastFailures(c).forEach((m) => err(`${scheme}: WCAG AA contrast failed: ${m}`))
+      }
+    }
+  }
+  if (metaRaw !== null) {
+    const parsed = metaSchema.safeParse(metaRaw)
+    if (!parsed.success) fmt(parsed.error.issues).forEach((m) => err(`meta.json ${m}`))
+    else out.meta = metaRaw
+  }
+
+  // Fonts: declared in theme.json, present on disk, with a licence text file.
+  const declared = out.theme?.fonts ?? []
+  const fontsDir = join(dir, 'fonts')
+  const onDisk = existsSync(fontsDir) ? readdirSync(fontsDir) : []
+  const seen = new Set()
+  for (const f of declared) {
+    if ([...seen].some((a) => a.toLowerCase() === f.asset.toLowerCase())) err(`font "${f.asset}" declared twice (case-insensitive)`)
+    seen.add(f.asset)
+    const path = join(fontsDir, f.asset)
+    const licenseName = f.asset.replace(/\.woff2$/, '.license.txt')
+    if (!existsSync(path)) {
+      err(`fonts/${f.asset} is declared but missing`)
+      continue
+    }
+    const bytes = readFileSync(path)
+    if (bytes.length > LIMITS.font) err(`fonts/${f.asset} is ${bytes.length} bytes (max ${LIMITS.font})`)
+    if (bytes.subarray(0, 4).toString('latin1') !== 'wOF2') err(`fonts/${f.asset} is not a woff2 file (bad magic bytes)`)
+    const licensePath = join(fontsDir, licenseName)
+    if (!existsSync(licensePath) || !readFileSync(licensePath, 'utf8').trim()) {
+      err(`fonts/${licenseName} (licence text for ${f.asset}) is missing or empty`)
+    }
+    out.fonts.push({ ...f, path, bytes })
+  }
+  for (const name of onDisk) {
+    const isLicense = name.endsWith('.license.txt') && seen.has(name.replace(/\.license\.txt$/, '.woff2'))
+    if (!seen.has(name) && !isLicense) err(`fonts/${name} is not declared in theme.json fonts (or is not a matching .license.txt)`)
+  }
+  if (!declared.length && onDisk.length) err('fonts/ has files but theme.json declares no fonts')
+  return out
+}
+
+// Validates the whole repo. Returns { errors, themes }.
+export function validateRepo(root, { builtins }) {
+  const themesDir = join(root, 'themes')
+  const errors = []
+  const themes = []
+  if (!existsSync(themesDir)) return { errors: ['themes/ directory missing'], themes }
+  const top = readdirSync(themesDir)
+  for (const n of top) if (lstatSync(join(themesDir, n)).isSymbolicLink()) errors.push(`themes/${n}: symlinks are not allowed`)
+  const ids = top.filter((n) => !lstatSync(join(themesDir, n)).isSymbolicLink() && statSync(join(themesDir, n)).isDirectory()).sort()
+  for (const n of top) if (!ids.includes(n) && !lstatSync(join(themesDir, n)).isSymbolicLink()) errors.push(`themes/${n}: only theme directories are allowed in themes/`)
+  for (const id of ids) {
+    const t = validateThemeDir(themesDir, id, { builtins })
+    errors.push(...t.errors)
+    themes.push(t)
+  }
+  // Release asset names share one namespace across all themes.
+  const owners = new Map()
+  for (const t of themes) {
+    for (const f of t.fonts) {
+      const key = f.asset.toLowerCase()
+      const other = owners.get(key)
+      if (other && other !== t.id) errors.push(`font asset "${f.asset}" is used by both "${other}" and "${t.id}": asset names must be unique across themes (case-insensitive)`)
+      owners.set(key, t.id)
+    }
+  }
+  return { errors, themes }
+}
