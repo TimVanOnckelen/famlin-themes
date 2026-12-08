@@ -108,6 +108,18 @@ export const themeSchema = z
       .strict(),
     type: z.object({ web: z.object({ body: fontFamily }).strict() }).strict(),
     fonts: z.array(font).max(LIMITS.fonts).optional(),
+    // Where the menus go, independent of the style's look. Every key is
+    // optional; what a theme leaves out comes from its style. Keep in step
+    // with Famlin's ThemeLayout (packages/api-client/src/themes.ts).
+    layout: z
+      .object({
+        webNav: z.enum(['sidebar', 'topbar']).optional(),
+        mobileTabBar: z.enum(['bottom', 'top', 'floating']).optional(),
+        webShortcutsColumn: z.boolean().optional(),
+        webComposerCard: z.boolean().optional(),
+      })
+      .strict()
+      .optional(),
   })
   .strict()
 

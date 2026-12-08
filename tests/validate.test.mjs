@@ -100,11 +100,23 @@ for (const [name, mutate, pattern] of [
   ['font stack with var()', (c) => (c.theme.type.web.body = 'var(--x), serif'), /body/],
   ['font stack with calc()', (c) => (c.theme.type.web.body = "calc(1px), serif"), /body/],
   ['missing required colour', (c) => delete c.theme.light.color.textBody, /textBody/],
+  ['unknown layout key', (c) => (c.theme.layout = { sidebarSide: 'right' }), /layout/],
+  ['unknown webNav value', (c) => (c.theme.layout = { webNav: 'left' }), /webNav/],
+  ['unknown mobileTabBar value', (c) => (c.theme.layout = { mobileTabBar: 'side' }), /mobileTabBar/],
+  ['non-boolean webComposerCard', (c) => (c.theme.layout = { webComposerCard: 'yes' }), /webComposerCard/],
 ]) {
   test(`rejects: ${name}`, () => fails(fixture(mutate), pattern))
 }
 
 test('rejects a Famlin built-in id', () => fails(fixture((c) => (c.theme.id = 'famlin'), 'famlin'), /built-in/))
+
+test('accepts a partial and a full layout', () => {
+  for (const layout of [
+    { webNav: 'topbar' },
+    { webNav: 'sidebar', mobileTabBar: 'floating', webShortcutsColumn: true, webComposerCard: false },
+  ])
+    assert.deepEqual(run(fixture((c) => (c.theme.layout = layout))).errors, [])
+})
 
 test('accepts author with and without github', () => {
   for (const author of [{ name: 'Ann' }, { name: 'Ann', github: 'ann-1' }]) assert.deepEqual(run(fixture((c) => (c.meta.author = author))).errors, [])

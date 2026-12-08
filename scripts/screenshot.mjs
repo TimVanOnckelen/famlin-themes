@@ -114,7 +114,7 @@ const groups = [
 ]
 const offered = [
   { id: 'famlin', style: 'flat', minClient: { web: 1, mobile: 1 }, hasDark: false, version: 1, name: 'Famlin', description: '', tags: [] },
-  { id: t.id, style: t.theme.style, minClient: { web: 4, mobile: 4 }, hasDark: Boolean(t.theme.dark), source: 'catalog', version: 1, packageVersion: version, cssUrl, name: t.meta.name.en, description: '', tags: [] },
+  { id: t.id, style: t.theme.style, minClient: { web: 4, mobile: 4 }, hasDark: Boolean(t.theme.dark), source: 'catalog', ...(t.theme.layout ? { layout: t.theme.layout } : {}), version: 1, packageVersion: version, cssUrl, name: t.meta.name.en, description: '', tags: [] },
 ]
 function api(p) {
   if (p === '/api/auth/me') return me

@@ -49,7 +49,7 @@ The first four are the **official themes that used to be built into Famlin** (`s
 
 ## Make a theme
 
-Everything you need is in the Famlin docs: [Creating themes](https://famlin.app/docs/creating-themes). It covers the JSON format, the colour tokens, the contrast rules (WCAG AA), fonts, previewing locally and the release layout.
+Everything you need is in the Famlin docs: [Creating themes](https://famlin.app/docs/creating-themes). It covers the JSON format, the colour tokens, the contrast rules (WCAG AA), fonts, the menu layout, previewing locally and the release layout.
 
 ## Contribute a theme
 
