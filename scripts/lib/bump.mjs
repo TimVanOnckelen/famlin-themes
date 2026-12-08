@@ -16,7 +16,7 @@ export function bumpErrors(states) {
     if (!s.existedAtBase || !s.packageChanged) continue
     if (!SEMVER_RE.test(s.baseVersion ?? '') || !SEMVER_RE.test(s.headVersion ?? '')) continue
     if (cmpSemver(s.headVersion, s.baseVersion) <= 0) {
-      errors.push(`themes/${s.id}: theme.json or fonts changed but version is still ${s.headVersion} (was ${s.baseVersion}); bump meta.json "version"`)
+      errors.push(`themes/${s.id}: theme.json, fonts or screenshots changed but version is still ${s.headVersion} (was ${s.baseVersion}); bump meta.json "version"`)
     }
   }
   return errors
@@ -34,7 +34,7 @@ export function gitStates(root, base, ids, readHeadVersion) {
       /* new theme at head */
     }
     const changed = baseMeta
-      ? git(['diff', '--name-only', base, '--', `themes/${id}/theme.json`, `themes/${id}/fonts`], root).trim() !== ''
+      ? git(['diff', '--name-only', base, '--', `themes/${id}/theme.json`, `themes/${id}/fonts`, `themes/${id}/screenshots`], root).trim() !== ''
       : false
     states.push({
       id,

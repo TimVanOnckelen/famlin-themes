@@ -18,6 +18,7 @@ const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&
 const out = join(root, 'dist', 'preview')
 rmSync(out, { recursive: true, force: true })
 mkdirSync(join(out, 'fonts'), { recursive: true })
+mkdirSync(join(out, 'screenshots'), { recursive: true })
 
 const SWATCHES = ['primary', 'primaryDark', 'primaryLight', 'primaryTint', 'bg', 'surface', 'border', 'textMuted', 'textBody', 'textTitle']
 
@@ -50,8 +51,16 @@ const generated = themes.map((t) => renderThemeCss(t.theme)).join('\n')
 const body = themes
   .map((t) => {
     const dark = t.theme.dark ? panel(t, 'dark') : '<p class="muted">No dark variant.</p>'
+    const shots = t.screenshots
+      .map((s) => {
+        const file = `${t.id}-${s.name}.${s.ext}`
+        writeFileSync(join(out, 'screenshots', file), s.bytes)
+        return `<figure><img src="screenshots/${esc(file)}" alt="${esc(s.alt.en)}" width="${s.width}" height="${s.height}"><figcaption>${esc(s.name)}.${s.ext} · ${s.width}×${s.height} · ${Math.round(s.bytes.length / 1024)} KB</figcaption></figure>`
+      })
+      .join('')
     return `<div class="theme"><h2>${esc(t.meta.name.en)} <small>${esc(t.id)} ${esc(t.meta.version)} · style ${esc(t.theme.style)}</small></h2>
 <p>${esc(t.meta.description.en)}</p>
+<div class="shots">${shots}</div>
 <div class="row">${panel(t, 'light')}${dark}</div></div>`
   })
   .join('\n')
@@ -63,6 +72,7 @@ const html = `<!doctype html>
 ${fontFaces}
 ${generated}
 body{font-family:system-ui,sans-serif;margin:2rem;background:#fff;color:#111}
+.shots{display:flex;gap:1rem;flex-wrap:wrap;margin-bottom:1rem}.shots figure{margin:0;flex:1 1 360px;max-width:720px}.shots img{width:100%;height:auto;border:1px solid #8884;border-radius:8px}.shots figcaption{font-size:.75rem;color:#555}
 .row{display:flex;gap:1rem;flex-wrap:wrap}
 .panel{flex:1 1 360px;padding:1rem;background:var(--fam-bg);color:var(--fam-text-body);border:1px solid var(--fam-border);border-radius:var(--r-md,8px);font-family:var(--fam-font-body)}
 .panel h3{margin:0 0 .5rem;color:var(--fam-text-title)}

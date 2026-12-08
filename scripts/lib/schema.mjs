@@ -6,6 +6,8 @@ export const SEMVER_RE = /^(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)$/
 export const TAGS = ['modern', 'retro', 'dark', 'colourful', 'minimal']
 export const LICENSES = ['OFL-1.1', 'Apache-2.0', 'MIT', 'CC0-1.0']
 export const LIMITS = { catalog: 256 * 1024, package: 64 * 1024, font: 512 * 1024, fonts: 4 }
+export const SCREENSHOT_LIMITS = { min: 1, max: 3, bytes: 500 * 1024, minWidth: 600, maxWidth: 2400, minHeight: 400, maxHeight: 2400 }
+export const SCREENSHOT_FILE_RE = /^([a-z0-9][a-z0-9-]{0,40})\.(png|webp)$/
 
 // Values are interpolated into generated CSS, so every string is matched
 // against a strict allow-list shape: no url(), no braces, no semicolons.
@@ -114,11 +116,24 @@ const localized = (what) =>
     .record(z.string().regex(/^[a-z]{2,3}(-[A-Za-z0-9]{2,8})?$/, 'language code'), z.string().min(1).max(what.max))
     .refine((o) => typeof o.en === 'string', { error: 'needs an "en" entry' })
 
+const screenshotEntry = z
+  .object({
+    file: z.string().regex(SCREENSHOT_FILE_RE, 'must be <name>.png or <name>.webp (name: a-z, 0-9, -, at most 41 characters)'),
+    alt: localized({ max: 200 }),
+  })
+  .strict()
+
 export const metaSchema = z
   .object({
     version: z.string().regex(SEMVER_RE, 'must be semver x.y.z'),
     name: localized({ max: 40 }),
     description: localized({ max: 200 }),
     tags: z.array(z.enum(TAGS)).max(TAGS.length).refine((t) => new Set(t).size === t.length, { error: 'duplicate tag' }),
+    screenshots: z
+      .array(screenshotEntry)
+      .min(SCREENSHOT_LIMITS.min)
+      .max(SCREENSHOT_LIMITS.max)
+      .refine((a) => new Set(a.map((e) => e.file)).size === a.length, { error: 'duplicate screenshot file' })
+      .optional(),
   })
   .strict()

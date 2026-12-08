@@ -31,6 +31,12 @@ export function buildRelease(validatedThemes) {
         return { asset: f.asset, sha256: sha256(f.bytes) }
       })
     }
+    // Release asset names carry the version, so a changed screenshot needs a bump.
+    entry.screenshots = t.screenshots.map((s) => {
+      const asset = `${t.id}-${t.meta.version}-${s.name}.${s.ext}`
+      files.push({ name: asset, data: s.bytes })
+      return { asset, sha256: sha256(s.bytes), alt: s.alt }
+    })
     entries.push(entry)
   }
   const catalog = stringify({ schemaVersion: 1, themes: entries })
