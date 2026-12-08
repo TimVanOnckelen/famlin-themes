@@ -13,7 +13,7 @@ env:
   # and the built-in theme id registry. Bump deliberately (see CONTRIBUTING,
   # Maintainers); the commit must contain
   # packages/design-tokens/scripts/themes.mjs.
-  FAMLIN_REF: ad63e679886718ea14af9e8416cc4df797565cac
+  FAMLIN_REF: 8b56092ccb2d1c7c98f60b62d7de732064b9218e
 
 jobs:
   validate:
