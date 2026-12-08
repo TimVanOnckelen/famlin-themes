@@ -30,14 +30,48 @@ Each theme is one folder, `themes/<id>/`, and nothing else is allowed in it:
 themes/sunset/
   theme.json                    the package: id, style, colours, shape, elevation, type, fonts
   meta.json                     version, name, description, tags
+  screenshots/                  1 to 3 files, required
+    feed.png
   fonts/                        optional
     SunsetSans-Regular.woff2
     SunsetSans-Regular.license.txt
 ```
 
 - `theme.json` is strictly validated: unknown keys are errors. The `id` must equal the folder name. `hasDark` is **derived** from whether `theme.json` has a `dark` block; never write it anywhere.
-- `meta.json` has exactly `version` (semver `x.y.z`), `name` and `description` (objects keyed by language code, `en` required, at most 40 and 200 characters) and `tags` (from `modern`, `retro`, `dark`, `colourful`, `minimal`). The catalog's `style` and digests also come from the build, not from you.
+- `meta.json` has exactly `version` (semver `x.y.z`), `name` and `description` (objects keyed by language code, `en` required, at most 40 and 200 characters) and `tags` (from `modern`, `retro`, `dark`, `colourful`, `minimal`), plus an optional `screenshots` list (see [Screenshots](#screenshots)). The catalog's `style` and digests also come from the build, not from you.
 - Every file in `fonts/` must be declared in `theme.json`, and every declared font needs its `<Name>.license.txt` (not empty) next to it. Font file names must be unique across all themes (compared case-insensitively). Symlinks are not allowed anywhere under `themes/`.
+
+## Screenshots
+
+Every theme needs **1 to 3 screenshots** in `themes/<id>/screenshots/`. Famlin shows them to server admins when they browse the catalog, so they are the first thing people judge your theme by.
+
+- Files are `<name>.png` or `<name>.webp`; `<name>` is `a-z`, `0-9` and `-` (at most 41 characters), for example `feed.png`.
+- At most **500 KB** each, **600-2400 px wide** and **400-2400 px high**. The format is checked from the file's real bytes, so a renamed JPEG is rejected. Symlinks are not allowed.
+- Optional: list them in `meta.json` to choose the order and give alt text per language (`en` required, at most 200 characters):
+
+  ```json
+  "screenshots": [
+    { "file": "feed.png", "alt": { "en": "The feed in Sunset", "nl": "De feed in Zonsondergang" } }
+  ]
+  ```
+
+  If you list any, list every file. Without the list, files are taken in name order and the alt text is the theme name.
+- Release assets are named `<id>-<version>-<name>.<ext>` and are listed in `catalog.json` with their SHA-256.
+
+**Making a good screenshot.** Show the real Famlin web app with your theme, not a mock-up: the feed at 1280x800 is the usual choice (add a dark one if your theme has a dark variant). Use fictional people, places and photos only: no real names, faces, addresses or brands, and nothing that identifies you or your family. Do not add device frames, watermarks or edits.
+
+The helper renders the actual built Famlin web app with your theme against a small fictional family, no server or real data needed:
+
+```sh
+# once: a built web app in your Famlin checkout, and Playwright
+(cd ../famlin && npm ci && npm run build:web)
+npm i --no-save playwright && npx playwright install chromium
+
+npm run screenshot -- <id>                          # themes/<id>/screenshots/feed.png
+npm run screenshot -- <id> --dark --name feed-dark  # the dark variant
+```
+
+It writes a PNG, or a WebP when the PNG would be over 500 KB. Look at the result before committing it.
 
 Never edit `dist/` or write `catalog.json` by hand: `npm run build` generates them.
 
@@ -45,14 +79,14 @@ Never edit `dist/` or write `catalog.json` by hand: `npm run build` generates th
 
 1. **Fork** this repository and create a branch named after your theme, for example `theme/sunset`.
 2. **Add** `themes/<id>/theme.json` and `meta.json` (and fonts, if any). Copy `themes/sunset/` as a starting point.
-3. **Run** `npm test`, `npm run validate` and `npm run preview`, and look at the preview. The validator prints every problem with its path (schema, contrast, fonts, licences).
+3. **Run** `npm test`, `npm run validate` and `npm run preview`, and look at the preview (it shows your screenshots). The validator prints every problem with its path (schema, contrast, fonts, licences).
 4. **Open a pull request** against `main` using the template. CI runs the same checks and uploads the preview as the **`theme-preview`** artifact on the run's page; reviewers use it too.
 5. **Respond to review.** Maintainers may ask for contrast or naming fixes.
 6. **Merge.** When the pull request lands on `main`, a release is published automatically (tag `catalog-YYYYMMDD-HHMMSS`) with the rebuilt catalog. There is no maintainer publishing step, and servers see the update on their next daily check.
 
 ## Changing an existing theme
 
-If you change a theme's `theme.json` or anything in its `fonts/`, you must **raise `version` in `meta.json`** (semver, strictly higher). CI runs `node scripts/check-version-bump.mjs origin/main` on pull requests and fails otherwise. Changing only `meta.json` (for example a description or a translation) does not require a bump. Never rename a theme's `id`: members' choices are stored by id.
+If you change a theme's `theme.json`, anything in its `fonts/` or anything in its `screenshots/`, you must **raise `version` in `meta.json`** (semver, strictly higher). CI runs `node scripts/check-version-bump.mjs origin/main` on pull requests and fails otherwise. Changing only `meta.json` (for example a description or a translation) does not require a bump. Screenshots count as part of the package because release asset names contain the version: a changed screenshot under an unchanged version would leave servers with a stale cached copy. Never rename a theme's `id`: members' choices are stored by id.
 
 ## Checklist
 
@@ -63,8 +97,9 @@ These are the rules CI enforces:
 - [ ] `theme.json` has only known keys; colours are `#rrggbb` or `rgb()`/`rgba()` (with `primary`, `bg`, the three text colours and `glassFrom`/`glassTo` opaque hex); shadows and font stacks use only the allowed characters; the file is at most 64 KB
 - [ ] Contrast passes WCAG AA (4.5:1) for light and, if present, dark
 - [ ] `meta.json` has `version`, `en` name and description, and valid `tags`; no `hasDark`
+- [ ] `screenshots/` has 1 to 3 PNG/WebP files (`<name>.png|webp`, at most 500 KB, 600-2400 x 400-2400 px); if `meta.json` lists `screenshots`, it lists every file with `en` alt text
 - [ ] Fonts (if any) are `.woff2`, at most 512 KB each and at most 4, declared in `theme.json`, with an allowed licence (`OFL-1.1`, `Apache-2.0`, `MIT`, `CC0-1.0`) and a non-empty `<Name>.license.txt`
-- [ ] If an existing theme's `theme.json` or fonts changed, `version` is raised
+- [ ] If an existing theme's `theme.json`, fonts or screenshots changed, `version` is raised
 - [ ] `npm test`, `npm run validate` and `npm run build` pass
 
 Also reviewed by a maintainer (not enforced by CI):
@@ -80,6 +115,7 @@ Theme names and descriptions must **not name companies or products** (no phone b
 
 Maintainers look at:
 
+- **Screenshots:** real Famlin with your theme, fictional content only, no personal data or brands.
 - **Safety:** tokens only, valid fonts with proper licences, nothing that tries to smuggle in anything else.
 - **Accessibility:** contrast passes for every appearance, and text is readable on cards, tinted chips and the login screen.
 - **Quality:** the theme looks coherent on the web app and on a phone, and is distinct enough from the existing themes to be worth adding.

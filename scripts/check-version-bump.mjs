@@ -1,5 +1,5 @@
 // Usage: node scripts/check-version-bump.mjs <base-ref>   (CI on PRs: origin/main)
-// A change to a theme's theme.json or fonts/ requires a higher meta.json version.
+// A change to a theme's theme.json, fonts/ or screenshots/ requires a higher meta.json version.
 import { readFileSync, readdirSync } from 'node:fs'
 import { dirname, join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'

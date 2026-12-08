@@ -1,7 +1,8 @@
 import { existsSync, lstatSync, readdirSync, readFileSync, statSync } from 'node:fs'
 import { join } from 'node:path'
 import { contrastFailures } from './contrast.mjs'
-import { LIMITS, metaSchema, themeSchema } from './schema.mjs'
+import { readImageInfo } from './image.mjs'
+import { LIMITS, SCREENSHOT_FILE_RE, SCREENSHOT_LIMITS as SL, metaSchema, themeSchema } from './schema.mjs'
 
 const fmt = (issues) => issues.map((i) => `${i.path.join('.') || '(root)'}: ${i.message}`)
 
@@ -32,13 +33,13 @@ export function validateThemeDir(themesDir, id, { builtins }) {
   const dir = join(themesDir, id)
   const errors = []
   const err = (m) => errors.push(`themes/${id}: ${m}`)
-  const out = { id, dir, theme: null, meta: null, fonts: [], errors }
+  const out = { id, dir, theme: null, meta: null, fonts: [], screenshots: [], errors }
 
   const entries = readdirSync(dir)
   findSymlinks(dir, `themes/${id}`, errors)
   if (errors.length) return out
   for (const name of entries) {
-    if (!['theme.json', 'meta.json', 'fonts'].includes(name)) err(`unexpected entry "${name}" (only theme.json, meta.json, fonts/ allowed)`)
+    if (!['theme.json', 'meta.json', 'fonts', 'screenshots'].includes(name)) err(`unexpected entry "${name}" (only theme.json, meta.json, fonts/, screenshots/ allowed)`)
   }
 
   const themeRaw = readJson(join(dir, 'theme.json'), errors, `themes/${id}/theme.json`)
@@ -94,7 +95,64 @@ export function validateThemeDir(themesDir, id, { builtins }) {
     if (!seen.has(name) && !isLicense) err(`fonts/${name} is not declared in theme.json fonts (or is not a matching .license.txt)`)
   }
   if (!declared.length && onDisk.length) err('fonts/ has files but theme.json declares no fonts')
+
+  out.screenshots = validateScreenshots(dir, out.meta, err)
   return out
+}
+
+// themes/<id>/screenshots/: 1-3 PNG/WebP files, checked from the real bytes.
+// Returns [{ name, ext, file, bytes, alt, width, height }] in release order:
+// the order of meta.json "screenshots" when present, else by file name.
+function validateScreenshots(dir, meta, err) {
+  const shotsDir = join(dir, 'screenshots')
+  if (!existsSync(shotsDir)) {
+    err(`screenshots/ is required: add ${SL.min} to ${SL.max} PNG or WebP screenshots`)
+    return []
+  }
+  const names = readdirSync(shotsDir).sort()
+  const shots = []
+  for (const file of names) {
+    const m = SCREENSHOT_FILE_RE.exec(file)
+    if (!m) {
+      err(`screenshots/${file}: file name must be <name>.png or <name>.webp (name: a-z, 0-9, -, at most 41 characters)`)
+      continue
+    }
+    const path = join(shotsDir, file)
+    if (!lstatSync(path).isFile()) {
+      err(`screenshots/${file}: must be a regular file`)
+      continue
+    }
+    const bytes = readFileSync(path)
+    if (bytes.length > SL.bytes) err(`screenshots/${file} is ${bytes.length} bytes (max ${SL.bytes})`)
+    let info
+    try {
+      info = readImageInfo(bytes)
+    } catch (e) {
+      err(`screenshots/${file}: ${e.message}`)
+      continue
+    }
+    if (info.format !== m[2]) err(`screenshots/${file}: content is ${info.format.toUpperCase()}, not .${m[2]}`)
+    if (info.width < SL.minWidth || info.width > SL.maxWidth) err(`screenshots/${file}: width ${info.width}px (allowed ${SL.minWidth}-${SL.maxWidth})`)
+    if (info.height < SL.minHeight || info.height > SL.maxHeight) err(`screenshots/${file}: height ${info.height}px (allowed ${SL.minHeight}-${SL.maxHeight})`)
+    shots.push({ name: m[1], ext: m[2], file, bytes, width: info.width, height: info.height })
+  }
+  if (new Set(shots.map((s) => s.name)).size !== shots.length) err('screenshots/ has two files with the same name (different extension)')
+  if (names.length < SL.min || names.length > SL.max) err(`screenshots/ has ${names.length} file(s): ${SL.min} to ${SL.max} required`)
+
+  const listed = meta?.screenshots
+  if (listed) {
+    const byFile = new Map(shots.map((s) => [s.file, s]))
+    const ordered = []
+    for (const e of listed) {
+      const s = byFile.get(e.file)
+      if (!s) err(`meta.json screenshots: "${e.file}" does not exist in screenshots/`)
+      else ordered.push({ ...s, alt: e.alt })
+    }
+    for (const s of shots) if (!listed.some((e) => e.file === s.file)) err(`screenshots/${s.file} is not listed in meta.json "screenshots" (list every file or none)`)
+    return ordered
+  }
+  const nameOf = meta?.name ?? { en: '' }
+  return shots.map((s) => ({ ...s, alt: { en: nameOf.en } }))
 }
 
 // Validates the whole repo. Returns { errors, themes }.

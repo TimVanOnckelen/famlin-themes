@@ -35,6 +35,8 @@ Full instructions: [Themes in the admin configuration](https://famlin.app/docs/a
 
 ## Themes
 
+Every theme ships 1 to 3 screenshots of the real Famlin web app (`themes/<id>/screenshots/`); admins see them when browsing the catalog in Famlin.
+
 | Theme | Style | Dark appearance | Description |
 | --- | --- | --- | --- |
 | [Sunset](themes/sunset) | flat | no | Warm evening colours: soft orange accents on a creamy background. |
@@ -48,7 +50,7 @@ Everything you need is in the Famlin docs: [Creating themes](https://famlin.app/
 Pull requests with new themes (and fixes to existing ones) are welcome. The short version:
 
 1. Fork this repository and run `npm ci`.
-2. Add `themes/<id>/theme.json` and `themes/<id>/meta.json` following [CONTRIBUTING.md](CONTRIBUTING.md), and check them with `npm run validate`.
+2. Add `themes/<id>/theme.json`, `themes/<id>/meta.json` and 1 to 3 screenshots following [CONTRIBUTING.md](CONTRIBUTING.md), and check them with `npm run validate`.
 3. Open a pull request using the template. CI validates it and attaches a `theme-preview` artifact; once it is merged, a release is published automatically.
 
 Please also read the [Code of Conduct](CODE_OF_CONDUCT.md). Theme ideas without a design? [Open a theme request](https://github.com/TimVanOnckelen/famlin-themes/issues/new?template=theme_request.yml).
@@ -58,7 +60,8 @@ Please also read the [Code of Conduct](CODE_OF_CONDUCT.md). Theme ideas without 
 ```text
 themes/<id>/
   theme.json     the theme package (colours, shape, elevation, type)
-  meta.json      version, names, descriptions, tags
+  meta.json      version, names, descriptions, tags, optional screenshot alt text
+  screenshots/   1 to 3 PNG or WebP screenshots (required)
   fonts/         optional: <Name>.woff2 and <Name>.license.txt
 scripts/         validation, release build, preview and version-bump check
 tests/           tests of the tooling
@@ -72,8 +75,9 @@ Commands (Node 20 or newer; the tools also need a checkout of [Famlin](https://g
 | `npm ci` | Install dependencies. |
 | `npm test` | Run the tooling's tests. |
 | `npm run validate` | Validate every theme. |
-| `npm run build` | Validate, then write the release assets (`catalog.json`, packages, fonts) to `dist/`. |
-| `npm run preview` | Write a static preview page to `dist/preview/index.html`. |
+| `npm run build` | Validate, then write the release assets (`catalog.json`, packages, fonts, screenshots) to `dist/`. |
+| `npm run preview` | Write a static preview page (colours and screenshots) to `dist/preview/index.html`. |
+| `npm run screenshot -- <id>` | Render the real Famlin web app with your theme and save `themes/<id>/screenshots/feed.png` (needs Playwright, see CONTRIBUTING). |
 
 The latest GitHub Release of this repository is the catalog that Famlin servers read. It is built from `themes/` and published automatically on every merge to `main` that touches `themes/`, tagged `catalog-YYYYMMDD-HHMMSS`. Nobody needs to publish it by hand.
 

@@ -8,6 +8,7 @@ import { buildRelease, sha256 } from '../scripts/lib/catalog.mjs'
 import { bumpErrors } from '../scripts/lib/bump.mjs'
 import { contrastFailures } from '../scripts/lib/contrast.mjs'
 import { builtinIds, findFamlinDir, loadGenerator } from '../scripts/lib/famlin.mjs'
+import { readImageInfo } from '../scripts/lib/image.mjs'
 import { validateRepo } from '../scripts/lib/validate.mjs'
 
 const repo = resolve(dirname(fileURLToPath(import.meta.url)), '..')
@@ -214,10 +215,14 @@ test('build output is deterministic and matches the contract', () => {
   assert.equal(entry.id, 'sunset')
   assert.equal(entry.hasDark, false)
   assert.equal(entry.fonts, undefined)
-  assert.deepEqual(Object.keys(entry), ['id', 'version', 'name', 'description', 'tags', 'style', 'hasDark', 'package'])
+  assert.deepEqual(Object.keys(entry), ['id', 'version', 'name', 'description', 'tags', 'style', 'hasDark', 'package', 'screenshots'])
   const pkg = a.files.find((f) => f.name === entry.package.asset)
   assert.equal(entry.package.sha256, sha256(pkg.data))
   assert.deepEqual(JSON.parse(pkg.data), readJson(join(sunset, 'theme.json')))
+  const [shot] = entry.screenshots
+  assert.equal(shot.asset, `sunset-${entry.version}-feed.png`)
+  assert.equal(shot.sha256, sha256(a.files.find((f) => f.name === shot.asset).data))
+  assert.equal(shot.alt.en, readJson(join(sunset, 'meta.json')).screenshots[0].alt.en)
 })
 
 test('build lists fonts with sha256 and derives hasDark', () => {
@@ -250,4 +255,177 @@ test('version bump: required when package changed, not for new or meta-only chan
   assert.deepEqual(bumpErrors([s({ headVersion: '1.10.0', baseVersion: '1.9.0' })]), [])
   assert.deepEqual(bumpErrors([s({ existedAtBase: false })]), [])
   assert.deepEqual(bumpErrors([s({ packageChanged: false })]), [])
+})
+
+// ---- screenshots ----------------------------------------------------------
+const crc = (buf) => {
+  let c = ~0
+  for (const b of buf) {
+    c ^= b
+    for (let k = 0; k < 8; k++) c = (c >>> 1) ^ (0xedb88320 & -(c & 1))
+  }
+  return ~c >>> 0
+}
+const chunk = (type, data) => {
+  const len = Buffer.alloc(4)
+  len.writeUInt32BE(data.length)
+  const td = Buffer.concat([Buffer.from(type, 'latin1'), data])
+  const sum = Buffer.alloc(4)
+  sum.writeUInt32BE(crc(td))
+  return Buffer.concat([len, td, sum])
+}
+// A real, tiny PNG of a given size (all pixels black); only the header matters to the validator.
+function png(w, h, pad = 0) {
+  const ihdr = Buffer.alloc(13)
+  ihdr.writeUInt32BE(w, 0)
+  ihdr.writeUInt32BE(h, 4)
+  ihdr[8] = 8
+  ihdr[9] = 0
+  return Buffer.concat([Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]), chunk('IHDR', ihdr), chunk('IDAT', Buffer.alloc(pad)), chunk('IEND', Buffer.alloc(0))])
+}
+const riff = (type, payload) => {
+  const size = Buffer.alloc(4)
+  size.writeUInt32LE(payload.length + 4 + 4 + 4)
+  const csize = Buffer.alloc(4)
+  csize.writeUInt32LE(payload.length)
+  return Buffer.concat([Buffer.from('RIFF'), size, Buffer.from('WEBP'), Buffer.from(type, 'latin1'), csize, payload])
+}
+function webpLossy(w, h) {
+  const p = Buffer.alloc(10)
+  p.set([0x10, 0x00, 0x00, 0x9d, 0x01, 0x2a], 0)
+  p.writeUInt16LE(w | (1 << 14), 6) // scale bits must be masked off
+  p.writeUInt16LE(h, 8)
+  return riff('VP8 ', p)
+}
+function webpLossless(w, h) {
+  const p = Buffer.alloc(10)
+  p[0] = 0x2f
+  p.writeUInt32LE(((w - 1) & 0x3fff) | (((h - 1) & 0x3fff) << 14), 1)
+  return riff('VP8L', p)
+}
+function webpExtended(w, h) {
+  const p = Buffer.alloc(10)
+  p.writeUIntLE(w - 1, 4, 3)
+  p.writeUIntLE(h - 1, 7, 3)
+  return riff('VP8X', p)
+}
+
+test('image header parser reads PNG and every WebP flavour', () => {
+  assert.deepEqual(readImageInfo(png(1280, 800)), { format: 'png', width: 1280, height: 800 })
+  assert.deepEqual(readImageInfo(webpLossy(1280, 800)), { format: 'webp', width: 1280, height: 800 })
+  assert.deepEqual(readImageInfo(webpLossless(2400, 401)), { format: 'webp', width: 2400, height: 401 })
+  assert.deepEqual(readImageInfo(webpExtended(600, 2400)), { format: 'webp', width: 600, height: 2400 })
+  assert.deepEqual(readImageInfo(readFileSync(join(sunset, 'screenshots', 'feed.png'))).format, 'png')
+})
+test('image header parser rejects junk', () => {
+  assert.throws(() => readImageInfo(Buffer.from('GIF89a......................')), /magic bytes/)
+  assert.throws(() => readImageInfo(Buffer.alloc(3)), /magic bytes/)
+  assert.throws(() => readImageInfo(Buffer.concat([Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]), Buffer.alloc(30)])), /IHDR/)
+  assert.throws(() => readImageInfo(riff('VP8 ', Buffer.alloc(10))), /start code/)
+  assert.throws(() => readImageInfo(riff('ANIM', Buffer.alloc(10))), /unsupported/)
+  assert.throws(() => readImageInfo(Buffer.from('RIFF\0\0\0\0WEBPVP8L')), /truncated/)
+})
+
+const shots = (ctx) => join(ctx.dir, 'screenshots')
+const setShots = (ctx, files) => {
+  rmSync(shots(ctx), { recursive: true, force: true })
+  mkdirSync(shots(ctx), { recursive: true })
+  for (const [n, data] of Object.entries(files)) writeFileSync(join(shots(ctx), n), data)
+  delete ctx.meta.screenshots
+}
+
+test('accepts up to three screenshots (png and webp) in name order with default alt', () => {
+  const ctx = fixture((c) => setShots(c, { 'b.webp': webpLossy(1280, 800), 'a.png': png(1280, 800), 'c.webp': webpLossless(600, 400) }))
+  const { errors, themes } = validateRepo(ctx.root, { builtins })
+  assert.deepEqual(errors, [])
+  assert.deepEqual(themes[0].screenshots.map((s) => s.file), ['a.png', 'b.webp', 'c.webp'])
+  assert.deepEqual(themes[0].screenshots[0].alt, { en: 'Sunset' })
+  const entry = JSON.parse(buildRelease(themes).catalog).themes[0]
+  assert.deepEqual(entry.screenshots.map((s) => s.asset), ['sunset-1.1.0-a.png', 'sunset-1.1.0-b.webp', 'sunset-1.1.0-c.webp'])
+  assert.deepEqual(entry.screenshots[0].alt, { en: 'Sunset' })
+  rmSync(ctx.root, { recursive: true, force: true })
+})
+test('meta.json screenshots set order and alt text', () => {
+  const ctx = fixture((c) => {
+    setShots(c, { 'a.png': png(1280, 800), 'b.png': png(1280, 800) })
+    c.meta.screenshots = [{ file: 'b.png', alt: { en: 'B', nl: 'Bee' } }, { file: 'a.png', alt: { en: 'A' } }]
+  })
+  const { errors, themes } = validateRepo(ctx.root, { builtins })
+  assert.deepEqual(errors, [])
+  const entry = JSON.parse(buildRelease(themes).catalog).themes[0]
+  assert.deepEqual(entry.screenshots.map((s) => [s.asset, s.alt.en]), [['sunset-1.1.0-b.png', 'B'], ['sunset-1.1.0-a.png', 'A']])
+  rmSync(ctx.root, { recursive: true, force: true })
+})
+test('build is deterministic with screenshots', () => {
+  const { themes } = validateRepo(repo, { builtins })
+  const a = buildRelease(themes)
+  const b = buildRelease(validateRepo(repo, { builtins }).themes)
+  assert.deepEqual(a.files.map((f) => [f.name, sha256(f.data)]), b.files.map((f) => [f.name, sha256(f.data)]))
+  assert.ok(a.files.some((f) => f.name === 'sunset-1.1.0-feed.png'))
+})
+
+for (const [name, files, pattern] of [
+  ['no screenshots dir', null, /screenshots\/ is required/],
+  ['empty screenshots dir', {}, /0 file\(s\): 1 to 3 required/],
+  ['four screenshots', { 'a.png': png(1280, 800), 'b.png': png(1280, 800), 'c.png': png(1280, 800), 'd.png': png(1280, 800) }, /4 file\(s\)/],
+  ['bad file name', { 'Feed.png': png(1280, 800) }, /file name must be/],
+  ['bad extension', { 'feed.jpg': png(1280, 800) }, /file name must be/],
+  ['same name, two extensions', { 'a.png': png(1280, 800), 'a.webp': webpLossy(1280, 800) }, /same name/],
+  ['png extension but webp content', { 'a.png': webpLossy(1280, 800) }, /content is WEBP, not \.png/],
+  ['bad magic bytes', { 'a.png': Buffer.from('definitely not an image, just text') }, /magic bytes/],
+  ['too narrow', { 'a.png': png(599, 800) }, /width 599px/],
+  ['too wide', { 'a.webp': webpLossy(2401, 800) }, /width 2401px/],
+  ['too short', { 'a.png': png(1280, 399) }, /height 399px/],
+  ['too tall', { 'a.webp': webpExtended(1280, 2401) }, /height 2401px/],
+  ['over 500 KB', { 'a.png': png(1280, 800, 500 * 1024) }, /max 512000/],
+  ['a directory', { 'a.png': null }, /regular file/],
+]) {
+  test(`rejects screenshots: ${name}`, () => {
+    const ctx = fixture((c) => {
+      if (files === null) {
+        rmSync(shots(c), { recursive: true, force: true })
+        delete c.meta.screenshots
+        return
+      }
+      setShots(c, Object.fromEntries(Object.entries(files).filter(([, v]) => v)))
+      for (const [n, v] of Object.entries(files)) if (v === null) mkdirSync(join(shots(c), n))
+    })
+    fails(ctx, pattern)
+  })
+}
+test('rejects a symlinked screenshot', () => {
+  const ctx = fixture((c) => setShots(c, { 'a.png': png(1280, 800) }))
+  symlinkSync(join(shots(ctx), 'a.png'), join(shots(ctx), 'b.png'))
+  fails(ctx, /symlinks are not allowed/)
+})
+test('rejects a symlinked screenshots directory', () => {
+  const ctx = fixture((c) => {
+    rmSync(shots(c), { recursive: true, force: true })
+    delete c.meta.screenshots
+  })
+  symlinkSync(join(sunset, 'screenshots'), shots(ctx))
+  fails(ctx, /symlinks are not allowed/)
+})
+for (const [name, shotsMeta, pattern] of [
+  ['listed file that does not exist', [{ file: 'feed.png', alt: { en: 'x' } }, { file: 'nope.png', alt: { en: 'x' } }], /"nope.png" does not exist/],
+  ['file present but not listed', [{ file: 'other.png', alt: { en: 'x' } }], /not listed in meta.json/],
+  ['alt without en', [{ file: 'feed.png', alt: { nl: 'x' } }], /en/],
+  ['extra key', [{ file: 'feed.png', alt: { en: 'x' }, sort: 1 }], /unrecognized|sort/i],
+  ['duplicate file', [{ file: 'feed.png', alt: { en: 'x' } }, { file: 'feed.png', alt: { en: 'y' } }], /duplicate screenshot/],
+  ['empty array', [], /screenshots/],
+  ['too many', [1, 2, 3, 4].map((i) => ({ file: `s${i}.png`, alt: { en: 'x' } })), /screenshots/],
+  ['alt too long', [{ file: 'feed.png', alt: { en: 'x'.repeat(201) } }], /alt|en/],
+]) {
+  test(`rejects meta screenshots: ${name}`, () => {
+    const ctx = fixture((c) => {
+      setShots(c, { 'feed.png': png(1280, 800), 'other.png': png(1280, 800) })
+      c.meta.screenshots = shotsMeta
+    })
+    fails(ctx, pattern)
+  })
+}
+
+test('version bump: screenshot changes count as package changes', () => {
+  const s = { id: 'x', existedAtBase: true, packageChanged: true, baseVersion: '1.0.0', headVersion: '1.0.0' }
+  assert.match(bumpErrors([s])[0], /screenshots/)
 })
