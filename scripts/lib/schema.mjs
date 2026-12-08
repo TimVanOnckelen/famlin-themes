@@ -123,11 +123,23 @@ const screenshotEntry = z
   })
   .strict()
 
+const authorSchema = z
+  .object({
+    name: z
+      .string()
+      .min(1)
+      .max(60)
+      .refine((v) => !/[\u0000-\u001f\u007f<>]/.test(v) && v.trim() === v, { error: 'plain text only: no control characters or < >, no surrounding spaces' }),
+    github: z.string().regex(/^[A-Za-z0-9](?:[A-Za-z0-9-]{0,38})$/, 'must be a GitHub login (not a URL)').optional(),
+  })
+  .strict()
+
 export const metaSchema = z
   .object({
     version: z.string().regex(SEMVER_RE, 'must be semver x.y.z'),
     name: localized({ max: 40 }),
     description: localized({ max: 200 }),
+    author: authorSchema,
     tags: z.array(z.enum(TAGS)).max(TAGS.length).refine((t) => new Set(t).size === t.length, { error: 'duplicate tag' }),
     screenshots: z
       .array(screenshotEntry)

@@ -51,14 +51,14 @@ function addFont(ctx, { f = font(), bytes = woff2(), license = 'SIL OFL text' } 
   writeFileSync(join(ctx.dir, 'theme.json'), JSON.stringify(ctx.theme))
 }
 
-test('the example theme sunset is valid', () => {
+test('the catalog themes in this repo are valid', () => {
   const { errors, themes } = validateRepo(repo, { builtins })
   assert.deepEqual(errors, [])
-  assert.equal(themes.length, 1)
+  assert.deepEqual(themes.map((t) => t.id).sort(), ['classic95', 'glass', 'glossy07', 'social', 'sunset'])
 })
 
-test('built-in ids include the five Famlin themes', () => {
-  for (const id of ['famlin', 'social', 'classic95', 'glass', 'glossy07']) assert.ok(builtins.has(id), id)
+test('built-in ids include famlin, not the official catalog themes', () => {
+  assert.ok(builtins.has('famlin'))
 })
 
 test('valid theme with dark variant and a font passes', () => {
@@ -75,6 +75,14 @@ for (const [name, mutate, pattern] of [
   ['legacy gloss style', (c) => (c.theme.style = 'gloss'), /style/],
   ['bad semver', (c) => (c.meta.version = '1.0'), /version/],
   ['missing en name', (c) => (c.meta.name = { nl: 'x' }), /en/],
+  ['missing author', (c) => delete c.meta.author, /author/],
+  ['empty author name', (c) => (c.meta.author = { name: '' }), /author/],
+  ['author name too long', (c) => (c.meta.author = { name: 'x'.repeat(61) }), /author/],
+  ['author name with markup', (c) => (c.meta.author = { name: '<b>x</b>' }), /author/],
+  ['author name with control char', (c) => (c.meta.author = { name: 'a\nb' }), /author/],
+  ['author github as URL', (c) => (c.meta.author = { name: 'x', github: 'https://github.com/x' }), /author/],
+  ['author github with leading dash', (c) => (c.meta.author = { name: 'x', github: '-x' }), /author/],
+  ['author extra key', (c) => (c.meta.author = { name: 'x', email: 'a@b.c' }), /author|unrecognized/i],
   ['unknown tag', (c) => (c.meta.tags = ['spooky']), /tags/],
   ['extra meta key (hasDark is derived)', (c) => (c.meta.hasDark = true), /hasDark|unrecognized/i],
   ['extra theme key (custom css)', (c) => (c.theme.css = 'body{}'), /unrecognized|css/i],
@@ -96,7 +104,11 @@ for (const [name, mutate, pattern] of [
   test(`rejects: ${name}`, () => fails(fixture(mutate), pattern))
 }
 
-test('rejects a Famlin built-in id', () => fails(fixture((c) => (c.theme.id = 'glass'), 'glass'), /built-in/))
+test('rejects a Famlin built-in id', () => fails(fixture((c) => (c.theme.id = 'famlin'), 'famlin'), /built-in/))
+
+test('accepts author with and without github', () => {
+  for (const author of [{ name: 'Ann' }, { name: 'Ann', github: 'ann-1' }]) assert.deepEqual(run(fixture((c) => (c.meta.author = author))).errors, [])
+})
 test('rejects directory/id mismatch', () => fails(fixture((c) => (c.theme.id = 'other')), /does not match the directory/))
 test('accepts layered, inset and none shadows and quoted font stacks', () => {
   const ctx = fixture((c) => {
@@ -211,11 +223,11 @@ test('build output is deterministic and matches the contract', () => {
   assert.deepEqual(a.files.map((f) => [f.name, String(f.data)]), b.files.map((f) => [f.name, String(f.data)]))
   const catalog = JSON.parse(a.catalog)
   assert.equal(catalog.schemaVersion, 1)
-  const [entry] = catalog.themes
-  assert.equal(entry.id, 'sunset')
+  const entry = catalog.themes.find((t) => t.id === 'sunset')
+  assert.deepEqual(entry.author, { name: 'Famlin', github: 'TimVanOnckelen' })
   assert.equal(entry.hasDark, false)
   assert.equal(entry.fonts, undefined)
-  assert.deepEqual(Object.keys(entry), ['id', 'version', 'name', 'description', 'tags', 'style', 'hasDark', 'package', 'screenshots'])
+  assert.deepEqual(Object.keys(entry), ['id', 'version', 'name', 'description', 'author', 'tags', 'style', 'hasDark', 'package', 'screenshots'])
   const pkg = a.files.find((f) => f.name === entry.package.asset)
   assert.equal(entry.package.sha256, sha256(pkg.data))
   assert.deepEqual(JSON.parse(pkg.data), readJson(join(sunset, 'theme.json')))
