@@ -33,10 +33,12 @@ export function buildRelease(validatedThemes) {
       })
     }
     // Release asset names carry the version, so a changed screenshot needs a bump.
+    // device ('desktop' | 'mobile') and the size let a store group and lay out
+    // the previews; Famlin versions that don't know these keys ignore them.
     entry.screenshots = t.screenshots.map((s) => {
       const asset = `${t.id}-${t.meta.version}-${s.name}.${s.ext}`
       files.push({ name: asset, data: s.bytes })
-      return { asset, sha256: sha256(s.bytes), alt: s.alt }
+      return { asset, sha256: sha256(s.bytes), alt: s.alt, device: s.device, width: s.width, height: s.height }
     })
     entries.push(entry)
   }

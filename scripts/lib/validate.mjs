@@ -2,7 +2,7 @@ import { existsSync, lstatSync, readdirSync, readFileSync, statSync } from 'node
 import { join } from 'node:path'
 import { contrastFailures } from './contrast.mjs'
 import { readImageInfo } from './image.mjs'
-import { LIMITS, SCREENSHOT_FILE_RE, SCREENSHOT_LIMITS as SL, metaSchema, themeSchema } from './schema.mjs'
+import { LIMITS, SCREENSHOT_FILE_RE, SCREENSHOT_LIMITS as SL, metaSchema, screenshotDevice, themeSchema } from './schema.mjs'
 
 const fmt = (issues) => issues.map((i) => `${i.path.join('.') || '(root)'}: ${i.message}`)
 
@@ -100,13 +100,14 @@ export function validateThemeDir(themesDir, id, { builtins }) {
   return out
 }
 
-// themes/<id>/screenshots/: 1-3 PNG/WebP files, checked from the real bytes.
-// Returns [{ name, ext, file, bytes, alt, width, height }] in release order:
+// themes/<id>/screenshots/: 2-3 PNG/WebP files, checked from the real bytes,
+// at least one landscape (desktop) and one portrait (mobile).
+// Returns [{ name, ext, file, bytes, alt, width, height, device }] in release order:
 // the order of meta.json "screenshots" when present, else by file name.
 function validateScreenshots(dir, meta, err) {
   const shotsDir = join(dir, 'screenshots')
   if (!existsSync(shotsDir)) {
-    err(`screenshots/ is required: add ${SL.min} to ${SL.max} PNG or WebP screenshots`)
+    err(`screenshots/ is required: add ${SL.min} to ${SL.max} PNG or WebP screenshots, at least one desktop (landscape) and one mobile (portrait)`)
     return []
   }
   const names = readdirSync(shotsDir).sort()
@@ -134,10 +135,12 @@ function validateScreenshots(dir, meta, err) {
     if (info.format !== m[2]) err(`screenshots/${file}: content is ${info.format.toUpperCase()}, not .${m[2]}`)
     if (info.width < SL.minWidth || info.width > SL.maxWidth) err(`screenshots/${file}: width ${info.width}px (allowed ${SL.minWidth}-${SL.maxWidth})`)
     if (info.height < SL.minHeight || info.height > SL.maxHeight) err(`screenshots/${file}: height ${info.height}px (allowed ${SL.minHeight}-${SL.maxHeight})`)
-    shots.push({ name: m[1], ext: m[2], file, bytes, width: info.width, height: info.height })
+    shots.push({ name: m[1], ext: m[2], file, bytes, width: info.width, height: info.height, device: screenshotDevice(info) })
   }
   if (new Set(shots.map((s) => s.name)).size !== shots.length) err('screenshots/ has two files with the same name (different extension)')
   if (names.length < SL.min || names.length > SL.max) err(`screenshots/ has ${names.length} file(s): ${SL.min} to ${SL.max} required`)
+  if (names.length && !shots.some((s) => s.device === 'desktop')) err('screenshots/ needs a desktop screenshot: a landscape image of the web app (npm run screenshot -- <id>)')
+  if (names.length && !shots.some((s) => s.device === 'mobile')) err('screenshots/ needs a mobile screenshot: a portrait image of the app on a phone (npm run screenshot -- <id> --mobile)')
 
   const listed = meta?.screenshots
   if (listed) {

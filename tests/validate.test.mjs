@@ -358,26 +358,27 @@ const setShots = (ctx, files) => {
   delete ctx.meta.screenshots
 }
 
-test('accepts up to three screenshots (png and webp) in name order with default alt', () => {
-  const ctx = fixture((c) => setShots(c, { 'b.webp': webpLossy(1280, 800), 'a.png': png(1280, 800), 'c.webp': webpLossless(600, 400) }))
+test('accepts up to three screenshots (png and webp) in name order with default alt and device', () => {
+  const ctx = fixture((c) => setShots(c, { 'b.webp': webpLossy(1280, 800), 'a.png': png(1280, 800), 'c.webp': webpLossless(780, 1688) }))
   const { errors, themes } = validateRepo(ctx.root, { builtins })
   assert.deepEqual(errors, [])
   assert.deepEqual(themes[0].screenshots.map((s) => s.file), ['a.png', 'b.webp', 'c.webp'])
   assert.deepEqual(themes[0].screenshots[0].alt, { en: 'Sunset' })
   const entry = JSON.parse(buildRelease(themes).catalog).themes[0]
-  assert.deepEqual(entry.screenshots.map((s) => s.asset), ['sunset-1.1.0-a.png', 'sunset-1.1.0-b.webp', 'sunset-1.1.0-c.webp'])
+  assert.deepEqual(entry.screenshots.map((s) => s.asset), ['sunset-1.1.1-a.png', 'sunset-1.1.1-b.webp', 'sunset-1.1.1-c.webp'])
   assert.deepEqual(entry.screenshots[0].alt, { en: 'Sunset' })
+  assert.deepEqual(entry.screenshots.map((s) => [s.device, s.width, s.height]), [['desktop', 1280, 800], ['desktop', 1280, 800], ['mobile', 780, 1688]])
   rmSync(ctx.root, { recursive: true, force: true })
 })
 test('meta.json screenshots set order and alt text', () => {
   const ctx = fixture((c) => {
-    setShots(c, { 'a.png': png(1280, 800), 'b.png': png(1280, 800) })
+    setShots(c, { 'a.png': png(1280, 800), 'b.png': png(780, 1688) })
     c.meta.screenshots = [{ file: 'b.png', alt: { en: 'B', nl: 'Bee' } }, { file: 'a.png', alt: { en: 'A' } }]
   })
   const { errors, themes } = validateRepo(ctx.root, { builtins })
   assert.deepEqual(errors, [])
   const entry = JSON.parse(buildRelease(themes).catalog).themes[0]
-  assert.deepEqual(entry.screenshots.map((s) => [s.asset, s.alt.en]), [['sunset-1.1.0-b.png', 'B'], ['sunset-1.1.0-a.png', 'A']])
+  assert.deepEqual(entry.screenshots.map((s) => [s.asset, s.alt.en]), [['sunset-1.1.1-b.png', 'B'], ['sunset-1.1.1-a.png', 'A']])
   rmSync(ctx.root, { recursive: true, force: true })
 })
 test('build is deterministic with screenshots', () => {
@@ -385,13 +386,17 @@ test('build is deterministic with screenshots', () => {
   const a = buildRelease(themes)
   const b = buildRelease(validateRepo(repo, { builtins }).themes)
   assert.deepEqual(a.files.map((f) => [f.name, sha256(f.data)]), b.files.map((f) => [f.name, sha256(f.data)]))
-  assert.ok(a.files.some((f) => f.name === 'sunset-1.1.0-feed.png'))
+  assert.ok(a.files.some((f) => f.name === 'sunset-1.1.1-feed.png') && a.files.some((f) => f.name === 'sunset-1.1.1-mobile.png'))
 })
 
 for (const [name, files, pattern] of [
   ['no screenshots dir', null, /screenshots\/ is required/],
-  ['empty screenshots dir', {}, /0 file\(s\): 1 to 3 required/],
-  ['four screenshots', { 'a.png': png(1280, 800), 'b.png': png(1280, 800), 'c.png': png(1280, 800), 'd.png': png(1280, 800) }, /4 file\(s\)/],
+  ['empty screenshots dir', {}, /0 file\(s\): 2 to 3 required/],
+  ['only a desktop screenshot', { 'a.png': png(1280, 800) }, /needs a mobile screenshot/],
+  ['two desktop screenshots', { 'a.png': png(1280, 800), 'b.png': png(1280, 800) }, /needs a mobile screenshot/],
+  ['only mobile screenshots', { 'a.png': png(780, 1688), 'b.png': png(780, 1688) }, /needs a desktop screenshot/],
+  ['a square screenshot is not mobile', { 'a.png': png(1280, 800), 'b.png': png(1000, 1000) }, /needs a mobile screenshot/],
+  ['four screenshots', { 'a.png': png(1280, 800), 'b.png': png(1280, 800), 'c.png': png(780, 1688), 'd.png': png(780, 1688) }, /4 file\(s\)/],
   ['bad file name', { 'Feed.png': png(1280, 800) }, /file name must be/],
   ['bad extension', { 'feed.jpg': png(1280, 800) }, /file name must be/],
   ['same name, two extensions', { 'a.png': png(1280, 800), 'a.webp': webpLossy(1280, 800) }, /same name/],
@@ -418,7 +423,7 @@ for (const [name, files, pattern] of [
   })
 }
 test('rejects a symlinked screenshot', () => {
-  const ctx = fixture((c) => setShots(c, { 'a.png': png(1280, 800) }))
+  const ctx = fixture((c) => setShots(c, { 'a.png': png(1280, 800), 'm.png': png(780, 1688) }))
   symlinkSync(join(shots(ctx), 'a.png'), join(shots(ctx), 'b.png'))
   fails(ctx, /symlinks are not allowed/)
 })
@@ -442,7 +447,7 @@ for (const [name, shotsMeta, pattern] of [
 ]) {
   test(`rejects meta screenshots: ${name}`, () => {
     const ctx = fixture((c) => {
-      setShots(c, { 'feed.png': png(1280, 800), 'other.png': png(1280, 800) })
+      setShots(c, { 'feed.png': png(1280, 800), 'other.png': png(780, 1688) })
       c.meta.screenshots = shotsMeta
     })
     fails(ctx, pattern)
