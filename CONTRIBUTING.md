@@ -30,8 +30,9 @@ Each theme is one folder, `themes/<id>/`, and nothing else is allowed in it:
 themes/sunset/
   theme.json                    the package: id, style, colours, shape, elevation, type, fonts, layout
   meta.json                     version, name, description, author, tags
-  screenshots/                  1 to 3 files, required
+  screenshots/                  2 or 3 files, required: at least one desktop and one mobile
     feed.png
+    mobile.png
   fonts/                        optional
     SunsetSans-Regular.woff2
     SunsetSans-Regular.license.txt
@@ -65,10 +66,12 @@ Older Famlin versions ignore `layout` and draw the style's default layout. Full 
 
 ## Screenshots
 
-Every theme needs **1 to 3 screenshots** in `themes/<id>/screenshots/`. Famlin shows them to server admins when they browse the catalog, so they are the first thing people judge your theme by.
+Every theme needs **2 or 3 screenshots** in `themes/<id>/screenshots/`: **at least one desktop and at least one mobile**. Famlin shows them when people browse themes, so they are the first thing people judge your theme by, and members use Famlin on their phones as much as on the web.
+
+- A **landscape** image (wider than high, or square) is a **desktop** screenshot, a **portrait** image (higher than wide) is a **mobile** screenshot. The kind is read from the image size; `catalog.json` lists it as `device` (`desktop` or `mobile`) with the width and height.
 
 - Files are `<name>.png` or `<name>.webp`; `<name>` is `a-z`, `0-9` and `-` (at most 41 characters), for example `feed.png`.
-- At most **500 KB** each, **600-2400 px wide** and **400-2400 px high**. The format is checked from the file's real bytes, so a renamed JPEG is rejected. Symlinks are not allowed.
+- At most **500 KB** each, **600-2400 px wide** and **400-2400 px high** (so take a phone screenshot at 2x, for example 780x1688, not at 1x or 3x). The format is checked from the file's real bytes, so a renamed JPEG is rejected. Symlinks are not allowed.
 - Optional: list them in `meta.json` to choose the order and give alt text per language (`en` required, at most 200 characters):
 
   ```json
@@ -80,7 +83,7 @@ Every theme needs **1 to 3 screenshots** in `themes/<id>/screenshots/`. Famlin s
   If you list any, list every file. Without the list, files are taken in name order and the alt text is the theme name.
 - Release assets are named `<id>-<version>-<name>.<ext>` and are listed in `catalog.json` with their SHA-256.
 
-**Making a good screenshot.** Show the real Famlin web app with your theme, not a mock-up: the feed at 1280x800 is the usual choice (add a dark one if your theme has a dark variant). Use fictional people, places and photos only: no real names, faces, addresses or brands, and nothing that identifies you or your family. Do not add device frames, watermarks or edits.
+**Making a good screenshot.** Show the real Famlin app with your theme, not a mock-up: the feed at 1280x800 on desktop and the feed on a phone are the usual choice (add a dark one if your theme has a dark variant; with three screenshots at most, that is one desktop, one mobile and one dark). A screenshot of the Famlin phone app works too, as long as it fits the size limits. Use fictional people, places and photos only: no real names, faces, addresses or brands, and nothing that identifies you or your family. Do not add device frames, watermarks or edits.
 
 The helper renders the actual built Famlin web app with your theme against a small fictional family, no server or real data needed:
 
@@ -89,8 +92,9 @@ The helper renders the actual built Famlin web app with your theme against a sma
 (cd ../famlin && npm ci && npm run build:web)
 npm i --no-save playwright && npx playwright install chromium
 
-npm run screenshot -- <id>                          # themes/<id>/screenshots/feed.png
-npm run screenshot -- <id> --dark --name feed-dark  # the dark variant
+npm run screenshot -- <id>                 # desktop: themes/<id>/screenshots/feed.png (1280x800)
+npm run screenshot -- <id> --mobile        # mobile: themes/<id>/screenshots/mobile.png (390x844 phone at 2x)
+npm run screenshot -- <id> --dark          # the dark variant: feed-dark.png (with --mobile: mobile-dark.png)
 ```
 
 It writes a PNG, or a WebP when the PNG would be over 500 KB. Look at the result before committing it.
@@ -119,7 +123,7 @@ These are the rules CI enforces:
 - [ ] `theme.json` has only known keys; colours are `#rrggbb` or `rgb()`/`rgba()` (with `primary`, `bg`, the three text colours and `glassFrom`/`glassTo` opaque hex); shadows and font stacks use only the allowed characters; the file is at most 64 KB
 - [ ] Contrast passes WCAG AA (4.5:1) for light and, if present, dark
 - [ ] `meta.json` has `version`, `en` name and description, an `author` (`name`, optional `github` login) and valid `tags`; no `hasDark`
-- [ ] `screenshots/` has 1 to 3 PNG/WebP files (`<name>.png|webp`, at most 500 KB, 600-2400 x 400-2400 px); if `meta.json` lists `screenshots`, it lists every file with `en` alt text
+- [ ] `screenshots/` has 2 or 3 PNG/WebP files (`<name>.png|webp`, at most 500 KB, 600-2400 x 400-2400 px), at least one landscape (desktop) and one portrait (mobile); if `meta.json` lists `screenshots`, it lists every file with `en` alt text
 - [ ] Fonts (if any) are `.woff2`, at most 512 KB each and at most 4, declared in `theme.json`, with an allowed licence (`OFL-1.1`, `Apache-2.0`, `MIT`, `CC0-1.0`) and a non-empty `<Name>.license.txt`
 - [ ] If an existing theme's `theme.json`, fonts or screenshots changed, `version` is raised
 - [ ] `npm test`, `npm run validate` and `npm run build` pass
