@@ -3,56 +3,56 @@
   "style": "flat",
   "light": {
     "color": {
-      "primary": "#a3154f",
-      "primaryDark": "#7d0f3c",
-      "primaryLight": "#c42a69",
-      "primaryTint": "#fbf0f4",
-      "primaryBorder": "#efc7d7",
-      "bg": "#f7f7f8",
-      "loginBgFrom": "#f7f7f8",
-      "loginBgTo": "#f1eef2",
+      "primary": "#111111",
+      "primaryDark": "#000000",
+      "primaryLight": "#3f3f46",
+      "primaryTint": "#f2f2f3",
+      "primaryBorder": "#d4d4d8",
+      "bg": "#ffffff",
+      "loginBgFrom": "#ffffff",
+      "loginBgTo": "#f4f4f5",
       "surface": "#ffffff",
       "border": "#e4e4e7",
-      "textMuted": "#63636b",
-      "textBody": "#27272a",
-      "textTitle": "#09090b",
+      "textMuted": "#6b6b73",
+      "textBody": "#18181b",
+      "textTitle": "#000000",
       "feedGap": "#ececef",
       "iconButtonBg": "#f4f4f5"
     }
   },
   "shape": {
     "web": {
-      "sm": 6,
-      "input": 8,
-      "md": 10,
-      "lg": 12,
-      "pill": 8
+      "sm": 4,
+      "input": 4,
+      "md": 4,
+      "lg": 4,
+      "pill": 4
     },
     "mobile": {
-      "s": 4,
-      "sm": 6,
-      "input": 8,
-      "md": 10,
-      "card": 12,
-      "lg": 12,
+      "s": 2,
+      "sm": 4,
+      "input": 4,
+      "md": 4,
+      "card": 4,
+      "lg": 4,
       "feedBlock": 0,
-      "xl": 14,
-      "xxl": 16,
-      "xxxl": 20,
-      "pill": 8
+      "xl": 6,
+      "xxl": 6,
+      "xxxl": 8,
+      "pill": 4
     }
   },
   "elevation": {
     "web": {
-      "card": "0 1px 2px rgba(16, 24, 40, 0.04)",
-      "raised": "0 1px 3px rgba(16, 24, 40, 0.08), 0 12px 32px rgba(16, 24, 40, 0.1)"
+      "card": "none",
+      "raised": "0 0 0 1px rgba(0, 0, 0, 0.06), 0 8px 24px rgba(0, 0, 0, 0.08)"
     },
     "mobile": {
       "card": {
-        "y": 1,
-        "opacity": 0.04,
-        "radius": 2,
-        "elevation": 1
+        "y": 0,
+        "opacity": 0,
+        "radius": 0,
+        "elevation": 0
       },
       "cardSubtle": {
         "y": 0,
@@ -61,10 +61,10 @@
         "elevation": 0
       },
       "feature": {
-        "y": 4,
-        "opacity": 0.1,
-        "radius": 12,
-        "elevation": 3
+        "y": 0,
+        "opacity": 0,
+        "radius": 0,
+        "elevation": 0
       },
       "section": {
         "y": 0,
