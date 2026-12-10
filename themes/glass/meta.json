@@ -22,5 +22,28 @@
   },
   "tags": [
     "modern"
+  ],
+  "screenshots": [
+    {
+      "file": "feed.png",
+      "alt": {
+        "en": "The Famlin feed in the Glass theme: frosted panels over a soft gradient.",
+        "nl": "De Famlin-feed in het thema Glas: matte panelen op een zacht kleurverloop."
+      }
+    },
+    {
+      "file": "mobile.webp",
+      "alt": {
+        "en": "The Famlin feed on a phone in the Glass theme, with a floating tab bar.",
+        "nl": "De Famlin-feed op een telefoon in het thema Glas, met een zwevende tabbalk."
+      }
+    },
+    {
+      "file": "feed-dark.webp",
+      "alt": {
+        "en": "The Famlin feed in the dark variant of the Glass theme.",
+        "nl": "De Famlin-feed in de donkere variant van het thema Glas."
+      }
+    }
   ]
 }

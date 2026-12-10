@@ -99,6 +99,8 @@ npm run screenshot -- <id> --dark          # the dark variant: feed-dark.png (wi
 
 It writes a PNG, or a WebP when the PNG would be over 500 KB. Look at the result before committing it.
 
+`--mobile` shows the **web app's phone layout**. The Famlin phone apps (iOS and Android) are built separately: they draw the same colours, corners and tab bar position, but details can differ, such as fonts (theme fonts are web only), shadows and some style decorations. If you can, check your theme in the phone app too; a screenshot of the real phone app is welcome as the mobile screenshot (portrait, 2x, within the size limits).
+
 Never edit `dist/` or write `catalog.json` by hand: `npm run build` generates them.
 
 ## Step by step
