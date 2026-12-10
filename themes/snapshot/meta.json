@@ -1,0 +1,36 @@
+{
+  "version": "1.0.0",
+  "name": {
+    "en": "Snapshot",
+    "nl": "Snapshot",
+    "zh": "快照",
+    "pt-PT": "Instantâneo",
+    "fr": "Instantané",
+    "es": "Instantánea"
+  },
+  "description": {
+    "en": "Photo-first and quiet: white cards with hairline borders, round avatars and one raspberry accent.",
+    "nl": "Foto's eerst en rustig: witte kaarten met dunne randen, ronde avatars en één frambozenrood accent.",
+    "zh": "以照片为主、简洁安静：细边框的白色卡片、圆形头像和一抹覆盆子红点缀。",
+    "pt-PT": "Fotografias em primeiro lugar e sem ruído: cartões brancos com contornos finos, avatares redondos e um único toque framboesa.",
+    "fr": "Les photos d’abord, en toute sobriété : cartes blanches à bordure fine, avatars ronds et une seule touche framboise.",
+    "es": "Las fotos primero y sin ruido: tarjetas blancas con bordes finos, avatares redondos y un único toque frambuesa."
+  },
+  "author": {
+    "name": "Famlin",
+    "github": "TimVanOnckelen"
+  },
+  "tags": [
+    "modern",
+    "minimal"
+  ],
+  "screenshots": [
+    {
+      "file": "feed.png",
+      "alt": {
+        "en": "The feed in Snapshot",
+        "nl": "De feed in Snapshot"
+      }
+    }
+  ]
+}
