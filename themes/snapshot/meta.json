@@ -31,6 +31,13 @@
         "en": "The feed in Snapshot",
         "nl": "De feed in Snapshot"
       }
+    },
+    {
+      "file": "feed-phone.png",
+      "alt": {
+        "en": "The feed in Snapshot on a phone-sized screen",
+        "nl": "De feed in Snapshot op een telefoonscherm"
+      }
     }
   ]
 }
