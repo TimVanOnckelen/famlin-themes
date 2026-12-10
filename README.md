@@ -45,6 +45,7 @@ The first four are the **official themes that used to be built into Famlin** (`s
 | [Classic 95](themes/classic95) | bevel | no | [Famlin](https://github.com/TimVanOnckelen) | A retro desktop look: grey bevelled panels, square corners, navy accents. |
 | [Glass](themes/glass) | glass | yes | [Famlin](https://github.com/TimVanOnckelen) | Frosted translucent panels over a soft gradient, with a dark variant. |
 | [Glossy '07](themes/glossy07) | glossy | no | [Famlin](https://github.com/TimVanOnckelen) | Shiny buttons, pinstripes and a black tab bar from the first smartphones. |
+| [Scrapbook](themes/scrapbook) | flat | no | [Famlin](https://github.com/TimVanOnckelen) | A soft, airy scrapbook look: cream paper, white rounded cards with gentle shadows and a floating black tab bar. |
 | [Sunset](themes/sunset) | flat | no | [Famlin](https://github.com/TimVanOnckelen) | Warm evening colours: soft orange accents on a creamy background. |
 
 ## Make a theme

@@ -54,7 +54,7 @@ function addFont(ctx, { f = font(), bytes = woff2(), license = 'SIL OFL text' } 
 test('the catalog themes in this repo are valid', () => {
   const { errors, themes } = validateRepo(repo, { builtins })
   assert.deepEqual(errors, [])
-  assert.deepEqual(themes.map((t) => t.id).sort(), ['classic95', 'glass', 'glossy07', 'social', 'sunset'])
+  assert.deepEqual(themes.map((t) => t.id).sort(), ['classic95', 'glass', 'glossy07', 'scrapbook', 'social', 'sunset'])
 })
 
 test('built-in ids include famlin, not the official catalog themes', () => {

@@ -1,0 +1,46 @@
+{
+  "id": "scrapbook",
+  "style": "flat",
+  "layout": {
+    "webNav": "sidebar",
+    "mobileTabBar": "floating",
+    "webShortcutsColumn": false,
+    "webComposerCard": false
+  },
+  "light": {
+    "color": {
+      "primary": "#1c1b19",
+      "primaryDark": "#000000",
+      "primaryLight": "#3a3835",
+      "primaryTint": "#f0ece3",
+      "primaryBorder": "#dcd5c8",
+      "bg": "#f8f5ee",
+      "loginBgFrom": "#f8f5ee",
+      "loginBgTo": "#efe8dc",
+      "surface": "#ffffff",
+      "border": "#ece6db",
+      "textMuted": "#6b665e",
+      "textBody": "#2a2825",
+      "textTitle": "#141312"
+    }
+  },
+  "shape": {
+    "web": { "sm": 12, "input": 16, "md": 22, "lg": 28, "pill": 64 },
+    "mobile": { "s": 10, "sm": 12, "input": 16, "md": 20, "card": 24, "lg": 26, "feedBlock": 26, "xl": 28, "xxl": 30, "xxxl": 32, "pill": 64 }
+  },
+  "elevation": {
+    "web": {
+      "card": "0 6px 24px rgba(60, 50, 35, 0.08), 0 1px 3px rgba(60, 50, 35, 0.06)",
+      "raised": "0 14px 40px rgba(60, 50, 35, 0.14), 0 2px 6px rgba(60, 50, 35, 0.08)"
+    },
+    "mobile": {
+      "card": { "y": 6, "opacity": 0.09, "radius": 18, "elevation": 3 },
+      "cardSubtle": { "y": 2, "opacity": 0.06, "radius": 10, "elevation": 2 },
+      "feature": { "y": 10, "opacity": 0.14, "radius": 26, "elevation": 6 },
+      "section": { "y": 2, "opacity": 0.06, "radius": 10, "elevation": 2 }
+    }
+  },
+  "type": {
+    "web": { "body": "system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" }
+  }
+}

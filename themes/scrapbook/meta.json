@@ -1,0 +1,28 @@
+{
+  "version": "1.0.0",
+  "name": {
+    "en": "Scrapbook",
+    "nl": "Plakboek"
+  },
+  "description": {
+    "en": "A soft, airy scrapbook look: cream paper, white rounded cards with gentle shadows and a floating black tab bar.",
+    "nl": "Een zachte, luchtige plakboeklook: crèmekleurig papier, witte afgeronde kaarten met zachte schaduwen en een zwevende zwarte tabbalk."
+  },
+  "author": {
+    "name": "Famlin",
+    "github": "TimVanOnckelen"
+  },
+  "tags": [
+    "modern",
+    "minimal"
+  ],
+  "screenshots": [
+    {
+      "file": "feed.png",
+      "alt": {
+        "en": "The Famlin feed in the Scrapbook theme: white rounded cards with soft shadows on cream paper and a black New post button.",
+        "nl": "De Famlin-feed in het thema Plakboek: witte afgeronde kaarten met zachte schaduwen op crèmekleurig papier en een zwarte knop Nieuw bericht."
+      }
+    }
+  ]
+}
