@@ -6,7 +6,12 @@ export const SEMVER_RE = /^(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)$/
 export const TAGS = ['modern', 'retro', 'dark', 'colourful', 'minimal']
 export const LICENSES = ['OFL-1.1', 'Apache-2.0', 'MIT', 'CC0-1.0']
 export const LIMITS = { catalog: 256 * 1024, package: 64 * 1024, font: 512 * 1024, fonts: 4 }
-export const SCREENSHOT_LIMITS = { min: 1, max: 3, bytes: 500 * 1024, minWidth: 600, maxWidth: 2400, minHeight: 400, maxHeight: 2400 }
+// At most 3: Famlin drops a catalog entry's whole screenshot list when it has more.
+export const SCREENSHOT_LIMITS = { min: 2, max: 3, bytes: 500 * 1024, minWidth: 600, maxWidth: 2400, minHeight: 400, maxHeight: 2400 }
+// A portrait screenshot (taller than wide) is a phone screenshot, a landscape
+// one is desktop. Every theme needs at least one of each.
+export const SCREENSHOT_DEVICES = ['desktop', 'mobile']
+export const screenshotDevice = ({ width, height }) => (height > width ? 'mobile' : 'desktop')
 export const SCREENSHOT_FILE_RE = /^([a-z0-9][a-z0-9-]{0,40})\.(png|webp)$/
 
 // Values are interpolated into generated CSS, so every string is matched
@@ -157,7 +162,7 @@ export const metaSchema = z
     tags: z.array(z.enum(TAGS)).max(TAGS.length).refine((t) => new Set(t).size === t.length, { error: 'duplicate tag' }),
     screenshots: z
       .array(screenshotEntry)
-      .min(SCREENSHOT_LIMITS.min)
+      .min(1) // every file must be listed: the file count is checked on screenshots/
       .max(SCREENSHOT_LIMITS.max)
       .refine((a) => new Set(a.map((e) => e.file)).size === a.length, { error: 'duplicate screenshot file' })
       .optional(),

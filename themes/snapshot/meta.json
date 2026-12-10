@@ -1,0 +1,43 @@
+{
+  "version": "1.0.0",
+  "name": {
+    "en": "Snapshot",
+    "nl": "Snapshot",
+    "zh": "快照",
+    "pt-PT": "Instantâneo",
+    "fr": "Instantané",
+    "es": "Instantánea"
+  },
+  "description": {
+    "en": "Monochrome and photo-first: a pure white page, hairline borders instead of floating cards, ink-black buttons, sharp corners and the Inter typeface.",
+    "nl": "Monochroom en foto's eerst: een helderwitte pagina, dunne randen in plaats van zwevende kaarten, inktzwarte knoppen, scherpe hoeken en het lettertype Inter.",
+    "zh": "单色、以照片为主：纯白页面、以细边框代替浮动卡片、墨黑色按钮、利落的直角和 Inter 字体。",
+    "pt-PT": "Monocromático e com as fotografias em primeiro lugar: página branca, contornos finos em vez de cartões flutuantes, botões preto-tinta, cantos vivos e a letra Inter.",
+    "fr": "Monochrome, les photos d’abord : une page blanche, des bordures fines au lieu de cartes flottantes, des boutons noir d’encre, des coins nets et la police Inter.",
+    "es": "Monocromo y con las fotos primero: una página blanca, bordes finos en lugar de tarjetas flotantes, botones negro tinta, esquinas nítidas y la tipografía Inter."
+  },
+  "author": {
+    "name": "Famlin",
+    "github": "TimVanOnckelen"
+  },
+  "tags": [
+    "modern",
+    "minimal"
+  ],
+  "screenshots": [
+    {
+      "file": "feed.png",
+      "alt": {
+        "en": "The feed in Snapshot",
+        "nl": "De feed in Snapshot"
+      }
+    },
+    {
+      "file": "feed-phone.png",
+      "alt": {
+        "en": "The feed in Snapshot on a phone-sized screen",
+        "nl": "De feed in Snapshot op een telefoonscherm"
+      }
+    }
+  ]
+}

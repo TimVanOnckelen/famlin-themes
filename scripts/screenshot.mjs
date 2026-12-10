@@ -1,8 +1,11 @@
-// Usage: npm run screenshot -- <theme-id> [--name feed] [--dark] [--out file]
+// Usage: npm run screenshot -- <theme-id> [--mobile] [--dark] [--name feed] [--out file]
 //
 // Renders the REAL Famlin web app with your theme and saves the feed as a
-// screenshot (1280x800, PNG; re-encoded as WebP if the PNG is over the size
-// limit) into themes/<id>/screenshots/<name>.<ext>.
+// screenshot (PNG; re-encoded as WebP if the PNG is over the size limit) into
+// themes/<id>/screenshots/<name>.<ext>:
+//   - desktop (default): 1280x800, name "feed";
+//   - --mobile: a 390x844 phone at 2x (780x1688, portrait), name "mobile".
+// --dark draws the dark variant and adds "-dark" to the default name.
 //
 // How: the built Famlin web app (backend/dist/web in a Famlin checkout) is
 // served by a tiny static server, its /api calls are answered with a small
@@ -28,10 +31,11 @@ const flag = (n) => args.includes(`--${n}`)
 const opt = (n, d) => (args.includes(`--${n}`) ? args[args.indexOf(`--${n}`) + 1] : d)
 const id = args.find((a, i) => !a.startsWith('--') && !(i > 0 && ['--name', '--out'].includes(args[i - 1])))
 if (!id) {
-  console.error('usage: npm run screenshot -- <theme-id> [--name feed] [--dark] [--out file]')
+  console.error('usage: npm run screenshot -- <theme-id> [--mobile] [--dark] [--name feed] [--out file]')
   process.exit(2)
 }
-const name = opt('name', 'feed')
+const mobile = flag('mobile')
+const name = opt('name', `${mobile ? 'mobile' : 'feed'}${flag('dark') ? '-dark' : ''}`)
 if (!/^[a-z0-9][a-z0-9-]{0,40}$/.test(name)) {
   console.error('error: --name must match ^[a-z0-9][a-z0-9-]{0,40}$')
   process.exit(2)
@@ -65,9 +69,10 @@ if (!t) {
   console.error(`error: no theme "${id}" in themes/`)
   process.exit(1)
 }
-// Screenshots may not exist yet (that is what we are making), so ignore only that error.
-const real = errors.filter((e) => e.startsWith(`themes/${id}`) ? !/screenshots/.test(e) : true)
-if (real.length || !t.theme) {
+// Screenshots may not exist yet (that is what we are making), here or in another
+// theme, so ignore screenshot errors.
+const real = errors.filter((e) => !/screenshots/.test(e))
+if (real.length || !t.theme || !t.meta) {
   console.error(real.map((e) => `error: ${e}`).join('\n'))
   process.exit(1)
 }
@@ -146,8 +151,11 @@ const origin = `http://127.0.0.1:${server.address().port}`
 
 const browser = await chromium.launch()
 try {
+  const device = mobile
+    ? { viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true }
+    : { viewport: { width: 1280, height: 800 }, deviceScaleFactor: 1 }
   const ctx = await browser.newContext({
-    viewport: { width: 1280, height: 800 }, deviceScaleFactor: 1, locale: 'en-US', reducedMotion: 'reduce',
+    ...device, locale: 'en-US', reducedMotion: 'reduce',
     colorScheme: flag('dark') ? 'dark' : 'light',
   })
   await ctx.addInitScript(() => localStorage.setItem('famlin_token', 'x'))

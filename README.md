@@ -35,7 +35,7 @@ Full instructions: [Themes in the admin configuration](https://famlin.app/docs/a
 
 ## Themes
 
-Every theme ships 1 to 3 screenshots of the real Famlin web app (`themes/<id>/screenshots/`); admins see them when browsing the catalog in Famlin.
+Every theme ships 2 or 3 screenshots of the real Famlin app (`themes/<id>/screenshots/`): at least one on desktop and at least one on a phone. The catalog marks each one as `desktop` or `mobile`, so Famlin can show both when people browse themes.
 
 The first four are the **official themes that used to be built into Famlin** (`social`, `classic95`, `glass`, `glossy07`). They now live here, are installed like any other catalog theme and are MIT licensed like the rest of the repository.
 
@@ -47,6 +47,7 @@ The first four are the **official themes that used to be built into Famlin** (`s
 | [Glossy '07](themes/glossy07) | glossy | no | [Famlin](https://github.com/TimVanOnckelen) | Shiny buttons, pinstripes and a black tab bar from the first smartphones. |
 | [Sunset](themes/sunset) | flat | no | [Famlin](https://github.com/TimVanOnckelen) | Warm evening colours: soft orange accents on a creamy background. |
 | [Mono](themes/mono) | flat | no | [Famlin](https://github.com/TimVanOnckelen) | Minimal and focused: all white, black text and icons, a floating dock menu. Needs Famlin newer than 0.12.0. |
+| [Snapshot](themes/snapshot) | flat | no | [Famlin](https://github.com/TimVanOnckelen) | Monochrome and photo-first: a pure white page, hairline borders, ink-black buttons, sharp corners and Inter. |
 
 ## Make a theme
 
@@ -57,7 +58,7 @@ Everything you need is in the Famlin docs: [Creating themes](https://famlin.app/
 Pull requests with new themes (and fixes to existing ones) are welcome. The short version:
 
 1. Fork this repository and run `npm ci`.
-2. Add `themes/<id>/theme.json`, `themes/<id>/meta.json` and 1 to 3 screenshots following [CONTRIBUTING.md](CONTRIBUTING.md), and check them with `npm run validate`.
+2. Add `themes/<id>/theme.json`, `themes/<id>/meta.json` and 2 or 3 screenshots (at least one desktop and one mobile) following [CONTRIBUTING.md](CONTRIBUTING.md), and check them with `npm run validate`.
 3. Open a pull request using the template. CI validates it and attaches a `theme-preview` artifact; once it is merged, a release is published automatically.
 
 Please also read the [Code of Conduct](CODE_OF_CONDUCT.md). Theme ideas without a design? [Open a theme request](https://github.com/TimVanOnckelen/famlin-themes/issues/new?template=theme_request.yml).
@@ -68,7 +69,7 @@ Please also read the [Code of Conduct](CODE_OF_CONDUCT.md). Theme ideas without 
 themes/<id>/
   theme.json     the theme package (colours, shape, elevation, type)
   meta.json      version, names, descriptions, tags, optional screenshot alt text
-  screenshots/   1 to 3 PNG or WebP screenshots (required)
+  screenshots/   2 or 3 PNG or WebP screenshots: at least one desktop, one mobile (required)
   fonts/         optional: <Name>.woff2 and <Name>.license.txt
 scripts/         validation, release build, preview and version-bump check
 tests/           tests of the tooling
@@ -84,7 +85,7 @@ Commands (Node 20 or newer; the tools also need a checkout of [Famlin](https://g
 | `npm run validate` | Validate every theme. |
 | `npm run build` | Validate, then write the release assets (`catalog.json`, packages, fonts, screenshots) to `dist/`. |
 | `npm run preview` | Write a static preview page (colours and screenshots) to `dist/preview/index.html`. |
-| `npm run screenshot -- <id>` | Render the real Famlin web app with your theme and save `themes/<id>/screenshots/feed.png` (needs Playwright, see CONTRIBUTING). |
+| `npm run screenshot -- <id> [--mobile]` | Render the real Famlin web app with your theme and save `themes/<id>/screenshots/feed.png`, or with `--mobile` a phone-sized `mobile.png` (needs Playwright, see CONTRIBUTING). |
 
 The latest GitHub Release of this repository is the catalog that Famlin servers read. It is built from `themes/` and published automatically on every merge to `main` that touches `themes/`, tagged `catalog-YYYYMMDD-HHMMSS`. Nobody needs to publish it by hand.
 

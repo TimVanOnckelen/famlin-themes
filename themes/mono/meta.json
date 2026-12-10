@@ -23,6 +23,13 @@
         "en": "The Famlin feed in the Mono theme: white page, black text and a floating dock of round icons at the bottom.",
         "nl": "De Famlin-feed in het thema Mono: witte pagina, zwarte tekst en een zwevend dock met ronde iconen onderaan."
       }
+    },
+    {
+      "file": "mobile.png",
+      "alt": {
+        "en": "The Famlin feed on a phone in the Mono theme: white page, black text and the tab bar at the bottom.",
+        "nl": "De Famlin-feed op een telefoon in het thema Mono: witte pagina, zwarte tekst en de tabbalk onderaan."
+      }
     }
   ]
 }

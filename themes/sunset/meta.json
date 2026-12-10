@@ -1,5 +1,5 @@
 {
-  "version": "1.1.0",
+  "version": "1.1.1",
   "name": {
     "en": "Sunset",
     "nl": "Zonsondergang"
@@ -22,6 +22,13 @@
       "alt": {
         "en": "The Famlin feed in the Sunset theme: warm orange accents on a creamy background.",
         "nl": "De Famlin-feed in het thema Zonsondergang: warme oranje accenten op een romige achtergrond."
+      }
+    },
+    {
+      "file": "mobile.png",
+      "alt": {
+        "en": "The Famlin feed on a phone in the Sunset theme, with the tab bar at the bottom.",
+        "nl": "De Famlin-feed op een telefoon in het thema Zonsondergang, met de tabbalk onderaan."
       }
     }
   ]
