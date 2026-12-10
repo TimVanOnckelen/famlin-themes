@@ -57,12 +57,12 @@ Where the menus sit comes from the `style` by default (`social` puts a top bar o
 
 | Key | Values | What it does |
 | --- | --- | --- |
-| `webNav` | `sidebar`, `topbar` | Web: a left sidebar or a top bar (narrow screens: tabs at the top) |
+| `webNav` | `sidebar`, `topbar`, `dock`, `rail`, `header`, `drawer` | Web: a left sidebar, a top bar (narrow screens: tabs at the top), a floating dock of icons at the bottom, a slim icon rail, a centred header with a slide-out menu, or only a menu button with a slide-out menu. `dock`, `rail`, `header` and `drawer` need a Famlin release newer than 0.12.0: older servers refuse to install the theme |
 | `mobileTabBar` | `bottom`, `top`, `floating` | App: the tab bar at the bottom (in the style's own look), as a row at the top, or as a floating pill |
 | `webShortcutsColumn` | `true`, `false` | Web feed: a left column of shortcuts on wide screens |
 | `webComposerCard` | `true`, `false` | Web feed: an inline "new post" card above the posts |
 
-Older Famlin versions ignore `layout` and draw the style's default layout. Full details: [Creating themes](https://famlin.app/docs/creating-themes#layout).
+Older Famlin versions ignore `layout` and draw the style's default layout, except that a server older than the one that added a `webNav` value refuses to install a package that names it. Screenshots of every style and menu, and full details: [Creating themes](https://famlin.app/docs/creating-themes#layout).
 
 ## Screenshots
 

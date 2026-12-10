@@ -118,7 +118,9 @@ export const themeSchema = z
     // with Famlin's ThemeLayout (packages/api-client/src/themes.ts).
     layout: z
       .object({
-        webNav: z.enum(['sidebar', 'topbar']).optional(),
+        // dock, rail, header and drawer need a Famlin that knows them: older
+        // servers refuse to install a package that names one (themeInvalid).
+        webNav: z.enum(['sidebar', 'topbar', 'dock', 'rail', 'header', 'drawer']).optional(),
         mobileTabBar: z.enum(['bottom', 'top', 'floating']).optional(),
         webShortcutsColumn: z.boolean().optional(),
         webComposerCard: z.boolean().optional(),

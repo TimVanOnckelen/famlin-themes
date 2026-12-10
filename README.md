@@ -46,6 +46,7 @@ The first four are the **official themes that used to be built into Famlin** (`s
 | [Glass](themes/glass) | glass | yes | [Famlin](https://github.com/TimVanOnckelen) | Frosted translucent panels over a soft gradient, with a dark variant. |
 | [Glossy '07](themes/glossy07) | glossy | no | [Famlin](https://github.com/TimVanOnckelen) | Shiny buttons, pinstripes and a black tab bar from the first smartphones. |
 | [Sunset](themes/sunset) | flat | no | [Famlin](https://github.com/TimVanOnckelen) | Warm evening colours: soft orange accents on a creamy background. |
+| [Mono](themes/mono) | flat | no | [Famlin](https://github.com/TimVanOnckelen) | Minimal and focused: all white, black text and icons, a floating dock menu. Needs Famlin newer than 0.12.0. |
 | [Snapshot](themes/snapshot) | flat | no | [Famlin](https://github.com/TimVanOnckelen) | Monochrome and photo-first: a pure white page, hairline borders, ink-black buttons, sharp corners and Inter. |
 
 ## Make a theme

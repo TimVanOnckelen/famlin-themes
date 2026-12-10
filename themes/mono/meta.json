@@ -1,0 +1,35 @@
+{
+  "version": "1.0.0",
+  "name": {
+    "en": "Mono",
+    "nl": "Mono"
+  },
+  "description": {
+    "en": "Minimal and focused: an all-white page, black text and icons, soft rounded photos and a floating dock of round menu buttons.",
+    "nl": "Minimalistisch en gefocust: een volledig witte pagina, zwarte tekst en iconen, zacht afgeronde foto's en een zwevend dock met ronde menuknoppen."
+  },
+  "author": {
+    "name": "Famlin",
+    "github": "TimVanOnckelen"
+  },
+  "tags": [
+    "minimal",
+    "modern"
+  ],
+  "screenshots": [
+    {
+      "file": "feed.png",
+      "alt": {
+        "en": "The Famlin feed in the Mono theme: white page, black text and a floating dock of round icons at the bottom.",
+        "nl": "De Famlin-feed in het thema Mono: witte pagina, zwarte tekst en een zwevend dock met ronde iconen onderaan."
+      }
+    },
+    {
+      "file": "mobile.png",
+      "alt": {
+        "en": "The Famlin feed on a phone in the Mono theme: white page, black text and the tab bar at the bottom.",
+        "nl": "De Famlin-feed op een telefoon in het thema Mono: witte pagina, zwarte tekst en de tabbalk onderaan."
+      }
+    }
+  ]
+}
